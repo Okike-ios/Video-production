@@ -160,9 +160,25 @@ function batchTwoLayout(i){
   dm('I love your apartment!',32,.40,'right');
   dm('Are you taking clients?',51,.65,'left');
  }else if(i===6){
-  editorial([['Why'],['not?']],[.04,.13],'48%',[.35,.42]);
-  editorial([['A','business'],['opportunity.']],[.64,.70,.78],'48%');
-  const ray=motionText(overlay,'✦',{left:'70%',top:'29%',fontSize:'12cqw',color:'#ffd47e',textShadow:'0 2px 10px #38233188'});enter(ray,.18,.07,-1,[.35,.42]);
+  editorial([['Why'],['not?']],[.025,.10],'48%',[.20,.26]);
+  // Dream imagery emerges near Clara's head; editorial text remains centered.
+  const dream=motionLayer(overlay,{left:'47%',top:'8%',width:'45%',height:'29%',borderRadius:'45% 48% 42% 46%',background:'rgba(255,249,240,.94)',border:'2px solid #fff',boxShadow:'0 0 5cqw #fff5df88',overflow:'hidden'});
+  enter(dream,.25,.07,1,[.65,.72]);
+  [ [54,35,5],[49,39,3],[45,42,2] ].forEach(([x,y,s],j)=>{const dot=motionLayer(overlay,{left:x+'%',top:y+'%',width:s+'cqw',height:s+'cqw',borderRadius:'50%',background:'#fff8ed',boxShadow:'0 0 2cqw #fff9'});enter(dot,.22+j*.025,.05,1,[.65,.72])});
+  const swatches=motionLayer(dream,{left:'12%',top:'12%',width:'76%',height:'37%',display:'flex',gap:'1.5cqw',alignItems:'center',justifyContent:'center'});
+  ['#b89191','#d9c6a7','#83968a'].forEach((color,j)=>{const s=document.createElement('div');Object.assign(s.style,{width:'9cqw',height:'12cqw',borderRadius:'1cqw',background:'repeating-linear-gradient(45deg,transparent 0px,transparent 2px,#ffffff28 3px,#ffffff28 4px),'+color,boxShadow:'0 1cqw 2cqw #45352b33',transform:'rotate('+((j-1)*13)+'deg)'});swatches.append(s);updates.push(p=>{s.style.opacity=String(ease01((p-.30-j*.035)/.055))})});
+  const room=image('04');Object.assign(room.style,{position:'absolute',left:'12%',top:'51%',width:'76%',height:'37%',objectFit:'cover',borderRadius:'2cqw'});dream.append(room);updates.push(p=>{room.style.opacity=String(ease01((p-.39)/.08))});
+  editorial([['She','loves','creating'],['beautiful','spaces.']],[.27,.31,.35,.40,.46],'54%',[.65,.72]);
+  // Conceptual business-growth graphic, deliberately no invented financial figures.
+  const chart=motionLayer(overlay,{left:'10%',right:'10%',top:'35%',height:'32%',borderRadius:'4cqw',background:'rgba(35,25,39,.88)',border:'1px solid #fff7',boxShadow:'0 2cqw 7cqw #24192766',overflow:'hidden'});
+  enter(chart,.71,.08);
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 300 190');Object.assign(svg.style,{width:'100%',height:'100%'});chart.append(svg);
+  function shape(tag,attrs){const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));svg.append(el);return el}
+  [45,85,125,165].forEach(y=>shape('line',{x1:24,y1:y,x2:278,y2:y,stroke:'#ffffff25','stroke-width':1}));
+  [32,55,86,120].forEach((h,j)=>{const bar=shape('rect',{x:38+j*60,y:165,width:34,height:0,rx:5,fill:['#a88aa8','#b89bb7','#cdb0c8','#e0c6df'][j]});updates.push(p=>{const q=ease01((p-.75-j*.025)/.10);bar.setAttribute('height',h*q);bar.setAttribute('y',165-h*q)})});
+  const trend=shape('path',{d:'M 40 133 L 100 108 L 160 77 L 252 24',fill:'none',stroke:'#ffd47e','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round',pathLength:1,'stroke-dasharray':1,'stroke-dashoffset':1});
+  const arrow=shape('path',{d:'M 230 24 L 252 24 L 245 46',fill:'none',stroke:'#ffd47e','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round',opacity:0});
+  updates.push(p=>{trend.setAttribute('stroke-dashoffset',1-ease01((p-.79)/.16));arrow.setAttribute('opacity',ease01((p-.93)/.04))});
  }else if(i===7){
   editorial([['Interior','design'],['business.']],[.25,.36,.51],'50%');
   const launch=card({left:'8%',top:'13%',fontSize:'3.8cqw',display:'flex',alignItems:'center',gap:'2cqw'});
