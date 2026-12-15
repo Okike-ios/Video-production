@@ -1,4 +1,4 @@
-import {createSoundDesign} from './sound-design.js?v=phase04-mix03';
+import {createSoundDesign} from './sound-design.js?v=phase05-export01';
 const data=await fetch('./timeline.json').then(r=>{if(!r.ok)throw Error('Timeline unavailable');return r.json()});
 const {duration,scenes:original}=data;let scenes=structuredClone(original),active=-1,selected=0;const $=id=>document.getElementById(id),a=$('audio'),stage=$('stage');
 const images=[...Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')),'21A','21B','22A','22B','22C','23A','23B','23C'];
@@ -515,6 +515,36 @@ function batchFourTick(i,t){const st=stage._batchFour;if(!st||st.i!==i)return;co
 
 function layout(i){stage.querySelectorAll('video').forEach(v=>v.pause());stage.replaceChildren();stage._batchOne=null;stage._phoneMorph=null;stage._batchTwo=null;stage._batchThree=null;stage._batchFour=null;if(i<4){batchOneLayout(i)}else if(i<10){batchTwoLayout(i)}else if(i<16){batchThreeLayout(i)}else{batchFourLayout(i)}}
 function sync(force=false){sfx.sync();syncMusic();const t=a.currentTime;const i=Math.max(0,scenes.findLastIndex(s=>s.start<=t+.0001));if(i!==active){active=i;selected=i;layout(i);$('current').textContent='Scene '+key(i)+' · '+scenes[i].title;$('script').textContent=scenes[i].script;document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===i));force=true}batchOneTick(i,t);batchTwoTick(i,t);batchThreeTick(i,t);batchFourTick(i,t);for(const v of stage.querySelectorAll('video')){if(v.readyState>=1&&Number.isFinite(v.duration)&&v.duration>0){const target=(t-scenes[i].start)%v.duration;if(force||Math.abs(v.currentTime-target)>.22)v.currentTime=target;if(a.paused)v.pause();else if(v.paused)v.play().catch(()=>{})}}$('seek').value=t;$('clock').textContent=fmt(t)+' / '+fmt(duration);$('play').textContent=a.paused?'▶ Play':'Ⅱ Pause'}
+/* Exact-time rendering interface for the repository MP4 renderer. */
+window.ridaExport={
+ duration,
+ async prepare(){
+  a.pause();await musicLoad;if(!musicReady)throw Error('Background music failed to load');
+  await Promise.all(Object.entries(media).filter(([k])=>k!=='narration').map(async ([k,url])=>{const img=new Image();img.src=url;try{await img.decode()}catch{throw Error('Missing render asset: '+k)}}));
+  await getRidaBrand();await document.fonts.ready;
+  Object.assign(stage.style,{width:'1080px',height:'1920px',maxWidth:'none',aspectRatio:'9/16',margin:'0',position:'fixed',inset:'0',zIndex:'9999'});
+ },
+ async frame(t){
+  const i=Math.max(0,scenes.findLastIndex(s=>s.start<=t+.0001));if(i!==active){active=i;layout(i)}
+  batchOneTick(i,t);batchTwoTick(i,t);batchThreeTick(i,t);batchFourTick(i,t);
+  await Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode().catch(()=>{throw Error('Image failed: '+im.src)})));
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+ },
+ async audio(){
+  const rate=48000,n=Math.ceil(duration*rate),offline=new OfflineAudioContext(2,n,rate);
+  const voice=await offline.decodeAudioData(await fetch(media.narration).then(r=>{if(!r.ok)throw Error('Narration unavailable');return r.arrayBuffer()}));
+  const score=await offline.decodeAudioData(await fetch(music.src).then(r=>r.arrayBuffer()));
+  const engine=createSoundDesign(new EventTarget(),()=>scenes,end,offline);engine.setVolume(+$('sfxVolume').value/100);engine.setEnabled($('sfxEnabled').checked);
+  const fx=await engine.renderOffline();const mix=new OfflineAudioContext(2,n,rate);
+  function addTrack(buffer,level,start=0,loop=false){const src=mix.createBufferSource(),gain=mix.createGain();src.buffer=buffer;src.loop=loop;gain.gain.value=level;src.connect(gain);gain.connect(mix.destination);src.start(start);return gain}
+  addTrack(voice,a.volume);addTrack(fx,1);
+  if(musicEnabled){const start=scenes[20].start+musicCue,g=addTrack(score,musicLevel,start,true);g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(musicLevel,start+.18);g.gain.setValueAtTime(musicLevel,duration-1.2);g.gain.linearRampToValueAtTime(0,duration)}
+  const rendered=await mix.startRendering(),left=rendered.getChannelData(0),right=rendered.getChannelData(1);let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));const scale=Math.min(1,.98/Math.max(.01,peak));
+  const buf=new ArrayBuffer(44+n*4),v=new DataView(buf);const str=(at,s)=>{for(let j=0;j<s.length;j++)v.setUint8(at+j,s.charCodeAt(j))};str(0,'RIFF');v.setUint32(4,36+n*4,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,rate,true);v.setUint32(28,rate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*4,true);
+  for(let i=0;i<n;i++){v.setInt16(44+i*4,Math.round(left[i]*scale*32767),true);v.setInt16(46+i*4,Math.round(right[i]*scale*32767),true)}
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+ }
+};
 function go(t){a.currentTime=Math.max(0,Math.min(t,duration));sync(true)}
 function setCut(i,v){if(i===0||!Number.isFinite(v)||v<=scenes[i-1].start+.1||v>=end(i)-.1){$('status').textContent='Cut must remain between adjacent scene starts.';draw();return}scenes[i].start=Math.round(v*100)/100;$('status').textContent='Scene '+key(i)+' starts at '+scenes[i].start.toFixed(2)+' s.';draw();active=-1;sync(true)}
 function draw(){let l=$('list'),strip=$('strip');l.replaceChildren();strip.replaceChildren();scenes.forEach((s,i)=>{let b=document.createElement('button');b.dataset.index=i;b.style.flexGrow=end(i)-s.start;b.title=key(i)+' '+s.title;b.setAttribute('aria-label',b.title);b.onclick=()=>go(s.start);strip.append(b);let r=document.createElement('div');r.className='scene';r.dataset.index=i;r.append(image(i<20?(i===9?'11':key(i)):i===23?'01':key(i)+'A'));let d=document.createElement('div'),st=document.createElement('strong'),sm=document.createElement('small');st.textContent=key(i)+' · '+s.title;sm.textContent=fmt(s.start)+' – '+fmt(end(i))+' · '+(end(i)-s.start).toFixed(2)+'s';d.append(st,sm);r.append(d);let n=document.createElement('input');n.type='number';n.step='.01';n.min=0;n.max=duration;n.value=s.start.toFixed(2);n.disabled=i===0;n.setAttribute('aria-label','Start seconds for scene '+key(i));n.onclick=e=>e.stopPropagation();n.onfocus=()=>selected=i;n.onchange=()=>setCut(i,+n.value);r.append(n);r.onclick=()=>go(s.start);l.append(r)});document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===active))}
