@@ -112,7 +112,7 @@ function batchOneTick(i,t){
 
 /* Phase 03 / Batch 02 — independent audio-clock choreography for scenes 05–10. */
 function batchTwoLayout(i){
- const img=image(key(i));Object.assign(img.style,{position:'absolute',inset:'0',transformOrigin:'50% 50%',willChange:'transform'});stage.append(img);
+ const img=image(i===9?'11':key(i));Object.assign(img.style,{position:'absolute',inset:'0',transformOrigin:'50% 50%',willChange:'transform'});stage.append(img);
  const overlay=motionLayer(stage,{inset:'0',overflow:'hidden',containerType:'inline-size'});
  const entries=[],updates=[];
  const enter=(el,start,span=.07,dir=1,exit=null)=>{entries.push({el,start,span,dir,exit});return el};
@@ -229,7 +229,7 @@ function batchTwoLayout(i){
 function batchTwoTick(i,t){
  const st=stage._batchTwo;if(!st||st.i!==i)return;
  const p=clamp01((t-scenes[i].start)/Math.max(.1,end(i)-scenes[i].start)),e=ease01(p);
- const zoom=[1.04+.09*e,1.05+.035*e,1+.055*e,1.06-.06*e,1.06+.03*e,1+.065*e][i-4];
+ const zoom=i===9?1+.045*ease01((t-scenes[9].start)/Math.max(.1,end(10)-scenes[9].start)):[1.04+.09*e,1.05+.035*e,1+.055*e,1.06-.06*e,1.06+.03*e,1+.065*e][i-4];
  const dx=i===8?(-1.5+3*e):0;
  st.img.style.transform='translateX('+dx+'%) scale('+zoom+')';
  for(const c of st.entries){const q=clamp01((p-c.start)/c.span),z=q-1,v=1+2.15*z*z*z+1.15*z*z;const out=c.exit?ease01((p-c.exit[0])/(c.exit[1]-c.exit[0])):0;c.el.style.opacity=String(Math.min(1,q*5)*(1-out));c.el.style.transform='translateX('+((v-1)*26*c.dir-14*out)+'px) scale('+(.88+.12*v-.04*out)+')';c.el.style.transformOrigin='center'}
@@ -294,7 +294,8 @@ function batchThreeLayout(i){
 function batchThreeTick(i,t){
  const st=stage._batchThree;if(!st||st.i!==i)return;
  const p=clamp01((t-scenes[i].start)/Math.max(.1,end(i)-scenes[i].start)),e=ease01(p);
- st.img.style.transform='scale('+(1+.045*e)+')';
+ const camera=i===10?ease01((t-scenes[9].start)/Math.max(.1,end(10)-scenes[9].start)):e;
+ st.img.style.transform='scale('+(1+.045*camera)+')';
  for(const fn of st.updates)fn(p);
 }
 
@@ -302,6 +303,6 @@ function layout(i){stage.querySelectorAll('video').forEach(v=>v.pause());stage.r
 function sync(force=false){const t=a.currentTime;const i=Math.max(0,scenes.findLastIndex(s=>s.start<=t+.0001));if(i!==active){active=i;selected=i;layout(i);$('current').textContent='Scene '+key(i)+' · '+scenes[i].title;$('script').textContent=scenes[i].script;document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===i));force=true}batchOneTick(i,t);batchTwoTick(i,t);batchThreeTick(i,t);for(const v of stage.querySelectorAll('video')){if(v.readyState>=1&&Number.isFinite(v.duration)&&v.duration>0){const target=(t-scenes[i].start)%v.duration;if(force||Math.abs(v.currentTime-target)>.22)v.currentTime=target;if(a.paused)v.pause();else if(v.paused)v.play().catch(()=>{})}}$('seek').value=t;$('clock').textContent=fmt(t)+' / '+fmt(duration);$('play').textContent=a.paused?'▶ Play':'Ⅱ Pause'}
 function go(t){a.currentTime=Math.max(0,Math.min(t,duration));sync(true)}
 function setCut(i,v){if(i===0||!Number.isFinite(v)||v<=scenes[i-1].start+.1||v>=end(i)-.1){$('status').textContent='Cut must remain between adjacent scene starts.';draw();return}scenes[i].start=Math.round(v*100)/100;$('status').textContent='Scene '+key(i)+' starts at '+scenes[i].start.toFixed(2)+' s.';draw();active=-1;sync(true)}
-function draw(){let l=$('list'),strip=$('strip');l.replaceChildren();strip.replaceChildren();scenes.forEach((s,i)=>{let b=document.createElement('button');b.dataset.index=i;b.style.flexGrow=end(i)-s.start;b.title=key(i)+' '+s.title;b.setAttribute('aria-label',b.title);b.onclick=()=>go(s.start);strip.append(b);let r=document.createElement('div');r.className='scene';r.dataset.index=i;r.append(image(i<20?key(i):i===23?'01':key(i)+'A'));let d=document.createElement('div'),st=document.createElement('strong'),sm=document.createElement('small');st.textContent=key(i)+' · '+s.title;sm.textContent=fmt(s.start)+' – '+fmt(end(i))+' · '+(end(i)-s.start).toFixed(2)+'s';d.append(st,sm);r.append(d);let n=document.createElement('input');n.type='number';n.step='.01';n.min=0;n.max=duration;n.value=s.start.toFixed(2);n.disabled=i===0;n.setAttribute('aria-label','Start seconds for scene '+key(i));n.onclick=e=>e.stopPropagation();n.onfocus=()=>selected=i;n.onchange=()=>setCut(i,+n.value);r.append(n);r.onclick=()=>go(s.start);l.append(r)});document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===active))}
+function draw(){let l=$('list'),strip=$('strip');l.replaceChildren();strip.replaceChildren();scenes.forEach((s,i)=>{let b=document.createElement('button');b.dataset.index=i;b.style.flexGrow=end(i)-s.start;b.title=key(i)+' '+s.title;b.setAttribute('aria-label',b.title);b.onclick=()=>go(s.start);strip.append(b);let r=document.createElement('div');r.className='scene';r.dataset.index=i;r.append(image(i<20?(i===9?'11':key(i)):i===23?'01':key(i)+'A'));let d=document.createElement('div'),st=document.createElement('strong'),sm=document.createElement('small');st.textContent=key(i)+' · '+s.title;sm.textContent=fmt(s.start)+' – '+fmt(end(i))+' · '+(end(i)-s.start).toFixed(2)+'s';d.append(st,sm);r.append(d);let n=document.createElement('input');n.type='number';n.step='.01';n.min=0;n.max=duration;n.value=s.start.toFixed(2);n.disabled=i===0;n.setAttribute('aria-label','Start seconds for scene '+key(i));n.onclick=e=>e.stopPropagation();n.onfocus=()=>selected=i;n.onchange=()=>setCut(i,+n.value);r.append(n);r.onclick=()=>go(s.start);l.append(r)});document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===active))}
 $('play').onclick=()=>{if(a.paused){if(a.ended)go(0);a.play().catch(e=>$('status').textContent='Audio unavailable: '+e.message)}else a.pause()};$('seek').oninput=e=>go(+e.target.value);$('prev').onclick=()=>go(scenes[Math.max(0,active-1)].start);$('next').onclick=()=>go(scenes[Math.min(23,active+1)].start);$('full').onclick=()=>stage.requestFullscreen?.();$('mark').onclick=()=>setCut(selected,a.currentTime);$('reset').onclick=()=>{scenes=structuredClone(original);active=-1;draw();sync(true)};$('save').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify({duration,scenes},null,2)],{type:'application/json'}));let l=document.createElement('a');l.href=u;l.download='RIDA_Phase01_Timing.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('local').onchange=e=>{a.pause();for(const f of e.target.files){const k=f.name.replace(/\.[^.]+$/,'');if(k in media)media[k]=URL.createObjectURL(f)}a.src=media.narration;active=-1;draw();sync(true);$('status').textContent='Local assets selected.'};['play','pause','seeked','ended','loadedmetadata','timeupdate'].forEach(e=>a.addEventListener(e,()=>sync(e==='seeked')));stage.addEventListener('loadedmetadata',()=>sync(true),true);draw();sync(true);$('status').textContent='Provisional timeline loaded.';function loop(){if(!a.paused)sync();requestAnimationFrame(loop)}requestAnimationFrame(loop);
