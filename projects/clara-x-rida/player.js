@@ -389,17 +389,42 @@ function batchFourLayout(i){
   const tile=(k,label,rect,at,dir=0)=>{const el=motionLayer(o,{...rect,overflow:'hidden',background:'#eaf3ff',border:'1px solid #ffffff55',boxShadow:'0 1.5cqw 4cqw #092b5966'});const pic=image(k);Object.assign(pic.style,{width:'100%',height:'100%',objectFit:'cover'});el.append(pic);if(label){const cap=motionLayer(el,{left:'0',right:'0',bottom:'0',padding:'2cqw',background:'linear-gradient(0deg,var(--rida-blue),#174a88cc)',color:'#fff',font:'850 4.2cqw/1.1 system-ui,sans-serif'});cap.textContent=label}punch(el,at,dir);return el};
   const ribbon=(label,top,at,style={})=>{const el=motionLayer(o,{left:'6%',right:'6%',top,padding:'2.3cqw 3cqw',background:white,color:blue,font:'850 4.5cqw/1.1 system-ui,sans-serif',...style});el.textContent=label;return punch(el,at,1)};
   if(i===20){
-   headline('THIS IS WHERE','10%',8,.005,'#fff',.19);
-   headline('RIDA','20%',24,.045,blue,.19);
-   headline('COMES IN.','38%',10,.085,'#fff',.19);
-   const opener=motionLayer(o,{left:'6%',right:'6%',top:'55%',height:'16%',background:'transparent',padding:'3cqw'});logo(opener);punch(opener,.115,1,.19);
-   headline('INTERIOR DESIGN','7%',8,.20);
-   headline('ACADEMY','15%',13,.225,blue);
-   tile('21A','PORT HARCOURT',{left:'6%',right:'6%',top:'28%',height:'27%'},.26,-1);
-   tile('21B','GRA · LOCATION',{left:'6%',width:'43%',top:'56%',height:'23%'},.34,1);
-   tile('22A','DESIGN EDUCATION',{right:'6%',width:'43%',top:'56%',height:'23%'},.41,-1);
-   ribbon('OFF FARM ROAD 2 · GRA','80%',.47,{fontSize:'3.9cqw'});
-   ribbon('PHYSICAL + ONLINE CLASSES','88%',.65,{background:'#fff',fontSize:'4.5cqw'});
+   // Stomp opener: one centered word at a time, then an independent full-size logo reveal.
+   const navy='#0b2f5b',yellow='#ffd54a';
+   o.style.background=navy;
+   const deco=motionLayer(o,{inset:'0',opacity:'.19'});
+   const contours=svg(deco,'0 0 900 1600');contours.setAttribute('preserveAspectRatio','none');
+   for(let j=0;j<10;j++){
+    const k=j*32;
+    shape(contours,'path',{d:'M 0 '+(70+k)+' Q '+(40+k*.7)+' '+(85+k)+' '+(75+k)+' '+(40+k*.35)+' T '+(160+k)+' 0',fill:'none',stroke:'#fff','stroke-width':'1.6'});
+    shape(contours,'path',{d:'M 900 '+(1530-k)+' Q '+(860-k*.7)+' '+(1515-k)+' '+(825-k)+' '+(1560-k*.35)+' T '+(740-k)+' 1600',fill:'none',stroke:'#fff','stroke-width':'1.6'});
+   }
+   const words=[
+    ['AND','#fff','Arial Black, system-ui, sans-serif','23cqw',false,0,.23],
+    ['THIS',yellow,'Georgia, serif','27cqw',true,.23,.57],
+    ['IS','#fff','Impact, Arial Black, sans-serif','32cqw',false,.57,.81],
+    ['WHERE',yellow,'Arial Black, system-ui, sans-serif','21cqw',false,.81,1.20],
+    ['RIDA','#fff','Arial Black, system-ui, sans-serif','30cqw',false,1.20,1.59],
+    ['COMES',yellow,'Georgia, serif','23cqw',true,1.59,1.99],
+    ['IN','#fff','Impact, Arial Black, sans-serif','36cqw',false,1.99,2.30]
+   ];
+   const stomp=(el,time,start,finish)=>{const q=clamp01((time-start)/.15),z=q-1,e=1+2.7*z*z*z+1.7*z*z;el.style.opacity=time>=start&&time<finish?String(Math.min(1,q*12)): '0';el.style.transform='scale('+(1+.85*(1-e))+') translateY('+((1-e)*-12)+'%)'};
+   words.forEach(([word,color,family,size,italic,start,finish])=>{
+    const wrap=motionLayer(o,{inset:'0',display:'grid',placeItems:'center'});
+    const el=add(wrap,'div',word,{color,fontFamily:family,fontSize:size,fontWeight:'900',fontStyle:italic?'italic':'normal',lineHeight:'1',letterSpacing:'-.055em',textAlign:'center',maxWidth:'94%',opacity:'0'});
+    updates.push(p=>stomp(el,p*sec,start,finish));
+   });
+   const logoWrap=motionLayer(o,{left:'5%',right:'5%',top:'19%',height:'62%',display:'grid',placeItems:'center',background:'transparent',opacity:'0'});
+   const heroLogo=logo(logoWrap,{width:'100%',height:'100%',objectFit:'contain',objectPosition:'center'});
+   updates.push(p=>{const t=p*sec,q=clamp01((t-2.30)/.23),z=q-1,e=1+2.7*z*z*z+1.7*z*z;logoWrap.style.opacity=t<2.30?'0':String(Math.min(1,q*12)*(1-ease01((t-3.48)/.20)));logoWrap.style.transform='scale('+(1+.95*(1-e))+')'});
+   // Preserve the remainder of Scene 21's academy, location and learning-mode information.
+   headline('INTERIOR DESIGN','7%',8,3.72/sec);
+   headline('ACADEMY','15%',13,4.02/sec,white);
+   tile('21A','PORT HARCOURT',{left:'6%',right:'6%',top:'28%',height:'27%'},4.55/sec,-1);
+   tile('21B','GRA · LOCATION',{left:'6%',width:'43%',top:'56%',height:'23%'},5.55/sec,1);
+   tile('22A','DESIGN EDUCATION',{right:'6%',width:'43%',top:'56%',height:'23%'},6.40/sec,-1);
+   ribbon('OFF FARM ROAD 2 · GRA','80%',7.1/sec,{fontSize:'3.9cqw',color:navy});
+   ribbon('PHYSICAL + ONLINE CLASSES','88%',9.0/sec,{background:'#fff',color:navy,fontSize:'4.5cqw'});
   }else if(i===21){
    headline('OUR','5%',8,.01);
    headline('PROGRAMMES','12%',11,.055,blue);
