@@ -30,7 +30,7 @@ export function createSoundDesign(audio,getScenes,getEnd){
  [[0,'snap',.42],[.037,'snap',.42],[.074,'snap',.42],[.111,'snap',.42],[.148,'snap',.42],[.185,'snap',.42],[.025,'stomp',.55],[.13,'stomp',.60],[.27,'shimmer',.64],[.55,'hero',.88],[.59,'stamp',.72],[.65,'warm',.55],[.73,'stomp',.76],[.78,'hero',1],[.86,'chime',.60]]
  ];
  function rebuild(){
-  const scenes=getScenes();events=cues.flatMap((row,i)=>row.map(([p,kind,gain,pan=0])=>({t:scenes[i].start+(typeof p==='string'?Number(p.slice(2)):p*(getEnd(i)-scenes[i].start)),kind,gain,pan}))).sort((x,y)=>x.t-y.t);
+  const scenes=getScenes();events=cues.slice(0,21).flatMap((row,i)=>row.map(([p,kind,gain,pan=0])=>({t:scenes[i].start+(typeof p==='string'?Number(p.slice(2)):p*(getEnd(i)-scenes[i].start)),kind,gain,pan}))).sort((x,y)=>x.t-y.t);
   scheduledSignature=scenes.map(s=>s.start).join(',');next=0;
  }
  function init(){
