@@ -17,6 +17,10 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ridaExport,{timeout:120000});
  await page.evaluate(()=>window.ridaExport.prepare());
+ // Check the logo scene before committing to thousands of frames.
+ await page.evaluate(()=>window.ridaExport.frame(97.95));
+ await page.locator('#stage').screenshot({type:'jpeg',quality:95});
+ console.log('RIDA logo preflight passed');
  const duration=await page.evaluate(()=>window.ridaExport.duration);
  const wav=await page.evaluate(()=>window.ridaExport.audio());
  const download=page.waitForEvent('download',{timeout:120000});
