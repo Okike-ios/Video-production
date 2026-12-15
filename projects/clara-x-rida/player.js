@@ -349,29 +349,66 @@ function batchFourLayout(i){
   const center=shape(g,'g',{});shape(center,'circle',{cx:150,cy:121,r:40,fill:'#70436e'});const ct=shape(center,'text',{x:150,y:117,fill:'white','font-size':13,'font-weight':800,'text-anchor':'middle'});ct.textContent='ONE';const ct2=shape(center,'text',{x:150,y:133,fill:'white','font-size':12,'text-anchor':'middle'});ct2.textContent='PROJECT';
   const groups=positions.map(([x,y],j)=>{const gr=shape(g,'g',{opacity:0});shape(gr,'circle',{cx:x,cy:y,r:26,fill:'#eadce7',stroke:'#946c91'});const t=shape(gr,'text',{x,y:y+6,'text-anchor':'middle','font-size':21,fill:'#70436e'});t.textContent=symbols[j];const l=shape(gr,'text',{x,y:y+37,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#49334a'});l.textContent=labels[j];return gr});
   cue(system,.40,.08);updates.push(p=>{groups.forEach((gr,j)=>{const q=ease01((p-.46-j*.067)/.09);gr.setAttribute('opacity',q);lines[j].setAttribute('stroke-dashoffset',1-q)})});
- }else if(i===20){
-  o.style.background='#f7f0f5';wash.style.display='none';
-  const brand=panel({left:'16%',right:'16%',top:'8%',height:'14%',background:'#fff'});logo(brand);cue(brand,.02,.08,0,null,true);
-  const aerial=photo('21A',{inset:'27% 5% auto',width:'90%',height:'34%',objectFit:'contain',background:'#fff'});
-  const map=photo('21B',{inset:'64% 5% auto',width:'90%',height:'22%',objectFit:'contain',background:'#fff'});
-  cue(aerial,.13,.08,-1);cue(map,.25,.08,1);
-  const loc=panel({left:'8%',right:'8%',top:'23%',textAlign:'center',fontSize:'4.1cqw'});loc.textContent='📍 Off Farm Road 2, GRA · Port Harcourt';cue(loc,.20,.08);
-  const modes=panel({left:'7%',right:'7%',bottom:'5%',textAlign:'center',background:'#70436e',color:'#fff'});modes.textContent='Physical classes  •  Online classes';cue(modes,.67,.10);
- }else if(i===21||i===22){
-  wash.style.display='none';o.style.background='#f5eef4';
-  const names=i===21?['Interior Design Foundations','Computer-Aided Design','Professional Practices']:['Design + technical knowledge','Business training','Guaranteed internship'];
-  const windows=i===21?[[0,.34],[.34,.68],[.68,1.01]]:[[0,.36],[.36,.65],[.65,1.01]];
-  ['A','B','C'].forEach((suffix,j)=>{const [start,finish]=windows[j];const layer=motionLayer(o,{inset:'0',background:'#f5eef4',opacity:'0'});const pic=image(key(i)+suffix);Object.assign(pic.style,{position:'absolute',left:'4%',top:'13%',width:'92%',height:'65%',objectFit:'contain'});layer.append(pic);const cap=motionLayer(layer,{left:'6%',right:'6%',bottom:'9%',textAlign:'center',padding:'4cqw 3cqw',background:'#70436e',color:'#fff',borderRadius:'2cqw',font:'800 6.3cqw/1.13 system-ui'});cap.textContent=names[j];if(i===22&&j===2)add(cap,'div','Renex Interiors',{fontSize:'4.5cqw',marginTop:'2cqw',color:'#ffe1a0'});updates.push(p=>{const q=ease01((p-start)/.045),out=finish>1?0:ease01((p-finish+.035)/.035);layer.style.opacity=String(q*(1-out));layer.style.transform='translateX('+((1-q)*(j%2?25:-25))+'%)';pic.style.transform='scale('+(1+.035*clamp01((p-start)/(finish-start)))+')'})});
- }else if(i===23){
-  const collage=motionLayer(o,{inset:'0',display:'grid',gridTemplateColumns:'repeat(3,1fr)',gridTemplateRows:'repeat(4,1fr)',gap:'2px'});['01','03','04','07','11','13','15','17','19','22A','22B','23C'].forEach(k=>{const p=image(k);Object.assign(p.style,{minHeight:0,objectFit:'cover'});collage.append(p)});
-  const tint=motionLayer(o,{inset:'0',background:'linear-gradient(0deg,#38223f 10%,#38223f77 70%)'});
-  editorial([['Turn','your','passion'],['into','a','profession.']],.05,[.42,.52],'50%');
-  const final=motionLayer(o,{inset:'0',background:'#f7eff7',opacity:'0',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'8cqw',textAlign:'center',color:'#58325c'});
-  const brand=add(final,'div','',{width:'76%',height:'25%',marginBottom:'5cqw'});logo(brand);
-  add(final,'div','JANUARY 2027',{font:'850 7cqw system-ui',letterSpacing:'.04em'});
-  add(final,'div','Admissions are now open',{font:'bold 10cqw/1.05 Georgia,serif',margin:'4cqw 0'});
-  const cta=add(final,'div','Click the link in our bio to register',{padding:'4cqw',borderRadius:'2cqw',background:'#70436e',color:'#fff',font:'750 5cqw/1.3 system-ui',marginTop:'4cqw'});
-  updates.push(p=>{const q=ease01((p-.52)/.10);final.style.opacity=String(q);cta.style.transform='scale('+(1+.035*Math.sin(Math.max(0,p-.76)*30)*ease01((p-.76)/.08))+')'});
+ }else if(i>=20){
+  wash.style.display='none';o.style.background='#311b3c';
+  const gold='#ffd47e',purple='#70436e';
+  const sec=Math.max(.1,end(i)-scenes[i].start);
+  // Short, impact-led entries, independent of scene duration. Every pose is seekable.
+  const punch=(el,at,dir=0,exit=null,seconds=.28)=>{updates.push(p=>{const q=clamp01((p-at)/(seconds/sec)),z=q-1,e=1+2.7*z*z*z+1.7*z*z,out=exit===null?0:ease01((p-exit)/(.22/sec));el.style.opacity=String(Math.min(1,q*10)*(1-out));el.style.transform='translate('+((1-e)*dir*120)+'%, '+((1-e)*(dir?0:90)-out*15)+'%) scale('+(1-.18*(1-e))+')'});return el};
+  const text=(label,top,size,color='#fff',style={})=>motionLayer(o,{left:'6%',right:'6%',top,color,font:'900 '+size+'cqw/1.02 system-ui,sans-serif',letterSpacing:'-.045em',...style});
+  const headline=(label,top,size,at,color='#fff',exit=null)=>{const el=text(label,top,size,color);el.textContent=label;return punch(el,at,0,exit)};
+  const tile=(k,label,rect,at,dir=0)=>{const el=motionLayer(o,{...rect,overflow:'hidden',background:'#e9dbe9',border:'1px solid #ffffff55',boxShadow:'0 1.5cqw 4cqw #140b2066'});const pic=image(k);Object.assign(pic.style,{width:'100%',height:'100%',objectFit:'cover'});el.append(pic);if(label){const cap=motionLayer(el,{left:'0',right:'0',bottom:'0',padding:'2cqw',background:'linear-gradient(0deg,#2c1539f5,#2c1539ba)',color:'#fff',font:'850 4.2cqw/1.1 system-ui,sans-serif'});cap.textContent=label}punch(el,at,dir);return el};
+  const ribbon=(label,top,at,style={})=>{const el=motionLayer(o,{left:'6%',right:'6%',top,padding:'2.3cqw 3cqw',background:gold,color:'#311b3c',font:'850 4.5cqw/1.1 system-ui,sans-serif',...style});el.textContent=label;return punch(el,at,1)};
+  const accent=motionLayer(o,{left:'0',top:'0',height:'1.2%',background:gold});updates.push(p=>{accent.style.width=(100*ease01(p))+'%'});
+  if(i===20){
+   headline('THIS IS WHERE','10%',8,.005,'#fff',.19);
+   headline('RIDA','20%',24,.045,gold,.19);
+   headline('COMES IN.','38%',10,.085,'#fff',.19);
+   const opener=motionLayer(o,{left:'6%',right:'6%',top:'55%',height:'16%',background:'#fff',padding:'3cqw'});logo(opener);punch(opener,.115,1,.19);
+   headline('INTERIOR DESIGN','7%',8,.20);
+   headline('ACADEMY','15%',13,.225,gold);
+   tile('21A','PORT HARCOURT',{left:'6%',right:'6%',top:'28%',height:'27%'},.26,-1);
+   tile('21B','GRA · LOCATION',{left:'6%',width:'43%',top:'56%',height:'23%'},.34,1);
+   tile('22A','DESIGN EDUCATION',{right:'6%',width:'43%',top:'56%',height:'23%'},.41,-1);
+   ribbon('OFF FARM ROAD 2 · GRA','80%',.47,{fontSize:'3.9cqw'});
+   ribbon('PHYSICAL + ONLINE CLASSES','88%',.65,{background:'#fff',fontSize:'4.5cqw'});
+  }else if(i===21){
+   headline('OUR','5%',8,.01);
+   headline('PROGRAMMES','12%',11,.055,gold);
+   tile('22A','01 / INTERIOR DESIGN FOUNDATIONS',{left:'6%',right:'6%',top:'25%',height:'22%'},.17,-1);
+   tile('22B','02 / COMPUTER-AIDED DESIGN',{left:'6%',right:'6%',top:'49%',height:'22%'},.43,1);
+   tile('22C','03 / PROFESSIONAL PRACTICES',{left:'6%',right:'6%',top:'73%',height:'22%'},.70,-1);
+  }else if(i===22){
+   headline('BUILD A CAREER.','6%',7.5,.015,'#fff',.20);
+   headline('BUILD A BUSINESS.','15%',9,.075,gold,.20);
+   const first=tile('23A','CAREER',{left:'6%',width:'43%',top:'30%',height:'34%'},.045,-1);
+   const second=tile('23B','BUSINESS',{right:'6%',width:'43%',top:'30%',height:'34%'},.10,1);
+   updates.push(p=>{if(p>=.20){const q=ease01((p-.20)/(.25/sec));first.style.opacity=second.style.opacity=String(1-q)}});
+   headline('BUSINESS OF','5%',9,.22);
+   headline('INTERIOR DESIGN','13%',9,.25,gold);
+   const skills=['FOUNDATIONS','CAD','PROFESSIONAL PRACTICES','BUSINESS TRAINING'];
+   skills.forEach((label,j)=>{const el=motionLayer(o,{left:j%2?'51%':'6%',width:'43%',top:(24+Math.floor(j/2)*10)+'%',height:'8%',padding:'1.5cqw',display:'grid',placeItems:'center',textAlign:'center',background:j===3?gold:'#ffffff',color:'#311b3c',font:'850 3.9cqw/1.05 system-ui,sans-serif'});el.textContent=label;punch(el,.30+j*.06,j%2?1:-1)});
+   tile('23A','',{left:'6%',width:'43%',top:'45%',height:'19%'},.32,-1);
+   tile('23B','',{right:'6%',width:'43%',top:'45%',height:'19%'},.39,1);
+   tile('23C','RENEX INTERIORS',{left:'6%',right:'6%',top:'66%',height:'23%'},.72,-1);
+   ribbon('GUARANTEED INTERNSHIP','90%',.78,{fontSize:'4.4cqw'});
+  }else if(i===23){
+   // Real tile geometry shrinks from full-frame images into a dense mosaic, not a scaled static grid.
+   const keys=['01','02','03','04','05','06','07','08','09','11','12','13','14','15','16','17','18','19','20','21A','21B','22A','22B','22C','23A','23B','23C'];
+   const wall=motionLayer(o,{inset:'0',overflow:'hidden'});
+   const cells=keys.map((k,j)=>{const el=image(k);Object.assign(el.style,{position:'absolute',objectFit:'cover',border:'1px solid #311b3c',opacity:'0'});wall.append(el);return {el,j}});
+   updates.push(p=>{const m=ease01((p-.34)/.25);cells.forEach(({el,j})=>{const col=j%5,row=Math.floor(j/5),tx=col*20,ty=row*100/6,at=j<6?j*.047:.34+(j-6)*.006;const q=clamp01((p-at)/(.22/sec));const first=j<6;const x=first?((j%2)*50)*(1-m)+tx*m:tx;const y=first?(Math.floor(j/2)*100/3)*(1-m)+ty*m:ty;el.style.left=x+'%';el.style.top=y+'%';el.style.width=(first?50*(1-m)+20*m:20)+'%';el.style.height=(first?100/3*(1-m)+100/6*m:100/6)+'%';el.style.opacity=String(q);el.style.transform='scale('+(1.25-.25*q)+')'})});
+   const tint=motionLayer(o,{inset:'0',background:'linear-gradient(0deg,#25112fee,#25112f55 50%,#25112fbb)',opacity:'.72'});
+   headline('YOUR PASSION.','12%',10,.025,'#fff',.27);
+   headline('YOUR PROFESSION.','23%',9,.13,gold,.32);
+   const mark=motionLayer(o,{left:'30%',right:'30%',top:'8%',height:'13%',background:'#fff',padding:'2cqw'});logo(mark);punch(mark,.55,0);
+   headline('RIDA 2027','25%',12,.59);
+   headline('JANUARY COHORT','35%',8,.65,gold);
+   headline('ADMISSIONS','48%',11,.73);
+   headline('NOW OPEN','58%',15,.78,gold);
+   ribbon('CLICK THE LINK IN OUR BIO','77%',.86,{fontSize:'5cqw'});
+   ribbon('REGISTER NOW  →','86%',.90,{background:'#fff',fontSize:'6cqw'});
+  }
  }
  stage._batchFour={i,background,updates};
 }
