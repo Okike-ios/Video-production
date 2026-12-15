@@ -19,8 +19,9 @@ try{
  await page.evaluate(()=>window.ridaExport.prepare());
  const duration=await page.evaluate(()=>window.ridaExport.duration);
  const wav=await page.evaluate(()=>window.ridaExport.audio());
- const response=await page.evaluate(async url=>Array.from(new Uint8Array(await fetch(url).then(r=>r.arrayBuffer()))),wav);
- await writeFile(resolve(out,'mix.wav'),Buffer.from(response));
+ const download=page.waitForEvent('download',{timeout:120000});
+ await page.evaluate(url=>{const link=document.createElement('a');link.href=url;link.download='mix.wav';document.body.append(link);link.click();link.remove()},wav);
+ await (await download).saveAs(resolve(out,'mix.wav'));
  const fps=30,frames=Math.ceil(duration*fps);
  encoder=spawn('ffmpeg',['-hide_banner','-loglevel','warning','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-i',resolve(out,'mix.wav'),'-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',String(duration),resolve(out,'RIDA-Meet-Clara.mp4')],{stdio:['pipe','inherit','inherit']});
  const done=new Promise((resolve,reject)=>{encoder.once('error',reject);encoder.once('close',c=>c===0?resolve():reject(Error('FFmpeg exited '+c)))});
