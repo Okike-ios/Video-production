@@ -1,0 +1,36 @@
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+const root=resolve('projects/clara-x-rida'),out=resolve('render-output');mkdirSync(out,{recursive:true});
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg','.b64':'text/plain'};
+const server=createServer((req,res)=>{const u=new URL(req.url,'http://localhost');const file=resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!file.startsWith(root+sep)||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end();return}res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Content-Length':statSync(file).size});createReadStream(file).pipe(res)});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser,encoder;
+try{
+ browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const page=await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
+ page.on('pageerror',e=>console.error('Preview error:',e.message));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.ridaExport,{timeout:120000});
+ await page.evaluate(()=>window.ridaExport.prepare());
+ const duration=await page.evaluate(()=>window.ridaExport.duration);
+ const wav=await page.evaluate(()=>window.ridaExport.audio());
+ const response=await page.evaluate(async url=>Array.from(new Uint8Array(await fetch(url).then(r=>r.arrayBuffer()))),wav);
+ await writeFile(resolve(out,'mix.wav'),Buffer.from(response));
+ const fps=30,frames=Math.ceil(duration*fps);
+ encoder=spawn('ffmpeg',['-hide_banner','-loglevel','warning','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-i',resolve(out,'mix.wav'),'-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',String(duration),resolve(out,'RIDA-Meet-Clara.mp4')],{stdio:['pipe','inherit','inherit']});
+ const done=new Promise((resolve,reject)=>{encoder.once('error',reject);encoder.once('close',c=>c===0?resolve():reject(Error('FFmpeg exited '+c)))});
+ done.catch(()=>{});
+ const stage=page.locator('#stage');
+ for(let i=0;i<frames;i++){
+  await page.evaluate(t=>window.ridaExport.frame(t),i/fps);
+  const image=await stage.screenshot({type:'jpeg',quality:95,animations:'allow',timeout:60000});
+  if(!encoder.stdin.write(image))await once(encoder.stdin,'drain');
+  if(i%150===0)console.log('Rendered '+i+'/'+frames+' frames');
+ }
+ encoder.stdin.end();await done;console.log('MP4 complete');
+}finally{if(encoder&&!encoder.killed&&encoder.exitCode===null)encoder.kill();if(browser)await browser.close();server.close()}
