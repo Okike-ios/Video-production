@@ -388,17 +388,20 @@ function batchFourLayout(i){
   const headline=(label,top,size,at,color='#fff',exit=null)=>{const el=text(label,top,size,color===blue?blue:color,color===blue?{background:white,width:'fit-content',maxWidth:'88%',right:'auto',padding:'0.7cqw 2cqw',boxSizing:'border-box'}:{});el.textContent=label;return punch(el,at,0,exit)};
   const tile=(k,label,rect,at,dir=0)=>{const el=motionLayer(o,{...rect,overflow:'hidden',background:'#eaf3ff',border:'1px solid #ffffff55',boxShadow:'0 1.5cqw 4cqw #092b5966'});const pic=image(k);Object.assign(pic.style,{width:'100%',height:'100%',objectFit:'cover'});el.append(pic);if(label){const cap=motionLayer(el,{left:'0',right:'0',bottom:'0',padding:'2cqw',background:'linear-gradient(0deg,var(--rida-blue),#174a88cc)',color:'#fff',font:'850 4.2cqw/1.1 system-ui,sans-serif'});cap.textContent=label}punch(el,at,dir);return el};
   const ribbon=(label,top,at,style={})=>{const el=motionLayer(o,{left:'6%',right:'6%',top,padding:'2.3cqw 3cqw',background:white,color:blue,font:'850 4.5cqw/1.1 system-ui,sans-serif',...style});el.textContent=label;return punch(el,at,1)};
-  if(i===20){
-   // Stomp opener: one centered word at a time, then an independent full-size logo reveal.
-   const navy='#0b2f5b',yellow='#ffd54a';
-   o.style.background=navy;
-   const deco=motionLayer(o,{inset:'0',opacity:'.19'});
+  const cornerContours=(opacity='.19')=>{
+   const deco=motionLayer(o,{inset:'0',opacity});
    const contours=svg(deco,'0 0 900 1600');contours.setAttribute('preserveAspectRatio','none');
    for(let j=0;j<10;j++){
     const k=j*32;
     shape(contours,'path',{d:'M 0 '+(70+k)+' Q '+(40+k*.7)+' '+(85+k)+' '+(75+k)+' '+(40+k*.35)+' T '+(160+k)+' 0',fill:'none',stroke:'#fff','stroke-width':'1.6'});
     shape(contours,'path',{d:'M 900 '+(1530-k)+' Q '+(860-k*.7)+' '+(1515-k)+' '+(825-k)+' '+(1560-k*.35)+' T '+(740-k)+' 1600',fill:'none',stroke:'#fff','stroke-width':'1.6'});
    }
+  };
+  if(i===20){
+   // Stomp opener: one centered word at a time, then an independent full-size logo reveal.
+   const navy='#0b2f5b',yellow='#ffd54a';
+   o.style.background=navy;
+   cornerContours();
    const words=[
     ['THIS',yellow,'Georgia, serif','27cqw',true,.23,.57],
     ['IS','#fff','Impact, Arial Black, sans-serif','32cqw',false,.57,.81],
@@ -412,7 +415,7 @@ function batchFourLayout(i){
    });
    const logoWrap=motionLayer(o,{left:'5%',right:'5%',top:'19%',height:'62%',display:'grid',placeItems:'center',background:'transparent',opacity:'0'});
    const heroLogo=logo(logoWrap,{width:'100%',height:'100%',objectFit:'contain',objectPosition:'center'});
-   updates.push(p=>{const t=p*sec,q=clamp01((t-1.20)/.23),z=q-1,e=1+2.7*z*z*z+1.7*z*z;logoWrap.style.opacity=t<1.20?'0':String(Math.min(1,q*12)*(1-ease01((t-3.48)/.20)));logoWrap.style.transform='scale('+(1+.95*(1-e))+')'});
+   updates.push(p=>{const t=p*sec,q=clamp01((t-1.20)/.23),z=q-1,e=1+2.7*z*z*z+1.7*z*z,out=clamp01((t-3.43)/.22),travel=out*out;logoWrap.style.opacity=t<1.20||out>=1?'0':String(Math.min(1,q*12));logoWrap.style.transform='translateX('+(travel*140)+'%) scale('+(1+.95*(1-e))+')';o.style.background=t>=3.65?blue:navy});
    // Preserve the remainder of Scene 21's academy, location and learning-mode information.
    headline('INTERIOR DESIGN','7%',8,3.72/sec);
    headline('ACADEMY','15%',13,4.02/sec,white);
@@ -422,12 +425,14 @@ function batchFourLayout(i){
    ribbon('OFF FARM ROAD 2 · GRA','80%',7.1/sec,{fontSize:'3.9cqw',color:navy});
    ribbon('PHYSICAL + ONLINE CLASSES','88%',9.0/sec,{background:'#fff',color:navy,fontSize:'4.5cqw'});
   }else if(i===21){
+   cornerContours('.17');
    headline('OUR','5%',8,.01);
    headline('PROGRAMMES','12%',11,.055,blue);
    tile('22A','01 / INTERIOR DESIGN FOUNDATIONS',{left:'6%',right:'6%',top:'25%',height:'22%'},.17,-1);
    tile('22B','02 / COMPUTER-AIDED DESIGN',{left:'6%',right:'6%',top:'49%',height:'22%'},.43,1);
    tile('22C','03 / PROFESSIONAL PRACTICES',{left:'6%',right:'6%',top:'73%',height:'22%'},.70,-1);
   }else if(i===22){
+   cornerContours('.17');
    headline('BUILD A CAREER.','6%',7.5,.015,'#fff',.20);
    headline('BUILD A BUSINESS.','15%',9,.075,blue,.20);
    const first=tile('23A','CAREER',{left:'6%',width:'43%',top:'30%',height:'34%'},.045,-1);
@@ -436,7 +441,14 @@ function batchFourLayout(i){
    headline('BUSINESS OF','5%',9,.22);
    headline('INTERIOR DESIGN','13%',9,.25,blue);
    const skills=['FOUNDATIONS','CAD','PROFESSIONAL PRACTICES','BUSINESS TRAINING'];
-   skills.forEach((label,j)=>{const el=motionLayer(o,{left:j%2?'51%':'6%',width:'43%',top:(24+Math.floor(j/2)*10)+'%',height:'8%',padding:'1.5cqw',display:'grid',placeItems:'center',textAlign:'center',background:white,color:blue,font:'850 3.9cqw/1.05 system-ui,sans-serif'});el.textContent=label;punch(el,.30+j*.06,j%2?1:-1)});
+   skills.forEach((label,j)=>{
+    const el=motionLayer(o,{left:j%2?'51%':'6%',width:'43%',top:(24+Math.floor(j/2)*10)+'%',height:'8%',padding:'1.4cqw 1.5cqw 1.4cqw 3.4cqw',display:'grid',placeItems:'center',textAlign:'center',background:white,color:blue,font:'850 3.9cqw/1.05 system-ui,sans-serif',borderLeft:'1.3cqw solid #0b2f5b',overflow:'hidden',boxShadow:'0 1cqw 2.5cqw #0b2f5b33'});
+    motionLayer(el,{left:'0',top:'0',width:'30%',height:'.65cqw',background:'#0b2f5b'});
+    const detail=motionLayer(el,{right:'0',bottom:'0',width:'18%',height:'50%',overflow:'hidden',opacity:'.16'});
+    for(let k=0;k<4;k++)motionLayer(detail,{right:(k*1.5-2)+'cqw',bottom:'-2cqw',width:'.45cqw',height:'12cqw',background:'#0b2f5b',transform:'rotate(40deg)'});
+    const labelEl=add(el,'div',label,{position:'relative',zIndex:'1',textAlign:'center'});
+    punch(el,.30+j*.06,j%2?1:-1);
+   });
    tile('23A','',{left:'6%',width:'43%',top:'45%',height:'19%'},.32,-1);
    tile('23B','',{right:'6%',width:'43%',top:'45%',height:'19%'},.39,1);
    tile('23C','RENEX INTERIORS',{left:'6%',right:'6%',top:'66%',height:'23%'},.72,-1);
