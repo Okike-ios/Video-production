@@ -20,13 +20,19 @@ function batchOneLayout(i){
   const title=motionText(overlay,'Meet Clara.',{left:'9%',right:'8%',top:'13%',fontSize:'11cqw',letterSpacing:'-.045em',textShadow:'0 2px 12px #38233166'});
   cue(title,0.01,0.18,24);
  }else if(i===1){
-  // A short editorial typography beat, then hand off the same space to the existing labels.
-  const headline=motionLayer(overlay,{left:'8%',right:'8%',top:'13%',fontFamily:'Georgia, Times New Roman, serif',fontWeight:'bold',lineHeight:'1.03',letterSpacing:'-.045em',color:'#ffd47e',textShadow:'0 2px 4px #302032,0 0 13px #302032aa'});
-  const lead=document.createElement('span');lead.textContent='Clara is naturally';Object.assign(lead.style,{display:'block',fontSize:'7.7cqw',fontStyle:'normal'});
-  const accent=document.createElement('span');accent.textContent='creative.';Object.assign(accent.style,{display:'block',fontSize:'13cqw',fontStyle:'italic',color:'#ffd47e'});
-  headline.append(lead,accent);
-  cue(headline,.015,.085,30);
-  Object.assign(cues[cues.length-1],{exitStart:.315,exitEnd:.385});
+  // Centered editorial title: each word enters independently and stays until the whole phrase exits.
+  const headline=motionLayer(overlay,{left:'8%',right:'8%',top:'50%',transform:'translateY(-50%)',textAlign:'center',fontFamily:'Georgia, Times New Roman, serif',fontWeight:'bold',lineHeight:'1.03',letterSpacing:'-.045em',color:'#fff',textShadow:'0 2px 4px #302032,0 0 13px #302032aa'});
+  const lead=document.createElement('div');Object.assign(lead.style,{display:'flex',justifyContent:'center',gap:'.22em',whiteSpace:'nowrap',fontSize:'7.7cqw',fontStyle:'normal'});
+  headline.append(lead);
+  const words=['Clara','is','naturally','creative.'];
+  const starts=[.015,.075,.115,.205];
+  words.forEach((word,j)=>{
+   const el=document.createElement('span');el.textContent=word;
+   Object.assign(el.style,{display:'inline-block',color:j===3?'#ffd47e':'#fff',fontSize:j===3?'13cqw':'inherit',fontStyle:j===3?'italic':'normal'});
+   (j===3?headline:lead).append(el);
+   cue(el,starts[j],starts[j]+.045,24);
+   Object.assign(cues[cues.length-1],{exitStart:.325,exitEnd:.385});
+  });
   const labels=['Colours','Textures','Beautiful spaces'];
   const swatches=['#d5a0ad','#e6d6bd','#829686'];
   labels.forEach((label,j)=>{
