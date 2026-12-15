@@ -415,14 +415,14 @@ function batchFourLayout(i){
    });
    const logoWrap=motionLayer(o,{left:'5%',right:'5%',top:'19%',height:'62%',display:'grid',placeItems:'center',background:'transparent',opacity:'0'});
    const heroLogo=logo(logoWrap,{width:'100%',height:'100%',objectFit:'contain',objectPosition:'center'});
-   updates.push(p=>{const t=p*sec,q=clamp01((t-1.20)/.23),z=q-1,e=1+2.7*z*z*z+1.7*z*z,out=clamp01((t-3.43)/.22),travel=out*out;logoWrap.style.opacity=t<1.20||out>=1?'0':String(Math.min(1,q*12));logoWrap.style.transform='translateX('+(travel*140)+'%) scale('+(1+.95*(1-e))+')';o.style.background=t>=3.65?blue:navy});
+   updates.push(p=>{const t=p*sec,q=clamp01((t-1.20)/.23),z=q-1,e=1+2.7*z*z*z+1.7*z*z,out=clamp01((t-2.03)/.20),travel=out*out;logoWrap.style.opacity=t<1.20||out>=1?'0':String(Math.min(1,q*12));logoWrap.style.transform='translateX('+(-travel*140)+'%) scale('+(1+.95*(1-e))+')';o.style.background=t>=2.23?blue:navy});
    // Preserve the remainder of Scene 21's academy, location and learning-mode information.
-   headline('INTERIOR DESIGN','7%',8,3.72/sec);
-   headline('ACADEMY','15%',13,4.02/sec,white);
+   headline('INTERIOR DESIGN','7%',8,2.30/sec);
+   headline('ACADEMY','15%',13,2.60/sec,white);
    tile('21A','PORT HARCOURT',{left:'6%',right:'6%',top:'28%',height:'27%'},4.55/sec,-1);
-   tile('21B','GRA · LOCATION',{left:'6%',width:'43%',top:'56%',height:'23%'},5.55/sec,1);
+   tile('21B','LOCATION',{left:'6%',width:'43%',top:'56%',height:'23%'},5.55/sec,1);
    tile('22A','DESIGN EDUCATION',{right:'6%',width:'43%',top:'56%',height:'23%'},6.40/sec,-1);
-   ribbon('OFF FARM ROAD 2 · GRA','80%',7.1/sec,{fontSize:'3.9cqw',color:navy});
+   ribbon('FARM ROAD 2 · PORT HARCOURT','80%',7.1/sec,{fontSize:'3.9cqw',color:navy});
    ribbon('PHYSICAL + ONLINE CLASSES','88%',9.0/sec,{background:'#fff',color:navy,fontSize:'4.5cqw'});
   }else if(i===21){
    cornerContours('.17');
