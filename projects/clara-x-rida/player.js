@@ -386,7 +386,7 @@ function batchFourLayout(i){
   const punch=(el,at,dir=0,exit=null,seconds=.28)=>{updates.push(p=>{const q=clamp01((p-at)/(seconds/sec)),z=q-1,e=1+2.7*z*z*z+1.7*z*z,out=exit===null?0:ease01((p-exit)/(.22/sec));el.style.opacity=String(Math.min(1,q*10)*(1-out));el.style.transform='translate('+((1-e)*dir*120)+'%, '+((1-e)*(dir?0:90)-out*15)+'%) scale('+(1-.18*(1-e))+')'});return el};
   const text=(label,top,size,color='#fff',style={})=>motionLayer(o,{left:'6%',right:'6%',top,color,font:'900 '+size+'cqw/1.02 system-ui,sans-serif',letterSpacing:'-.045em',...style});
   const headline=(label,top,size,at,color='#fff',exit=null)=>{const el=text(label,top,size,color===blue?blue:color,color===blue?{background:white,width:'fit-content',maxWidth:'88%',right:'auto',padding:'0.7cqw 2cqw',boxSizing:'border-box'}:{});el.textContent=label;return punch(el,at,0,exit)};
-  const tile=(k,label,rect,at,dir=0)=>{const el=motionLayer(o,{...rect,overflow:'hidden',background:'#eaf3ff',border:'1px solid #ffffff55',boxShadow:'0 1.5cqw 4cqw #092b5966'});const pic=image(k);Object.assign(pic.style,{width:'100%',height:'100%',objectFit:'cover'});el.append(pic);if(label){const cap=motionLayer(el,{left:'0',right:'0',bottom:'0',padding:'2cqw',background:'linear-gradient(0deg,var(--rida-blue),#174a88cc)',color:'#fff',font:'850 4.2cqw/1.1 system-ui,sans-serif'});cap.textContent=label}punch(el,at,dir);return el};
+  const tile=(k,label,rect,at,dir=0)=>{const el=motionLayer(o,{...rect,overflow:'hidden',background:'#eaf3ff',border:'1px solid #ffffff55',boxShadow:'0 1.5cqw 4cqw #092b5966'});const pic=image(k);Object.assign(pic.style,{width:'100%',height:'100%',objectFit:'cover'});el.append(pic);if(i>=20&&i<=22){pic.style.transformOrigin='center center';updates.push(p=>{const q=ease01((p-at)/Math.max(.1,1-at));pic.style.transform='scale('+(1+.055*q)+')'})}if(label){const cap=motionLayer(el,{left:'0',right:'0',bottom:'0',padding:'2cqw',background:'linear-gradient(0deg,var(--rida-blue),#174a88cc)',color:'#fff',font:'850 4.2cqw/1.1 system-ui,sans-serif'});cap.textContent=label}punch(el,at,dir);return el};
   const ribbon=(label,top,at,style={})=>{const el=motionLayer(o,{left:'6%',right:'6%',top,padding:'2.3cqw 3cqw',background:white,color:blue,font:'850 4.5cqw/1.1 system-ui,sans-serif',...style});el.textContent=label;return punch(el,at,1)};
   const cornerContours=(opacity='.19')=>{
    const deco=motionLayer(o,{inset:'0',opacity});
@@ -494,7 +494,7 @@ function batchFourLayout(i){
    centeredHeadline('JANUARY COHORT','35%',8,.65,yellow);
    centeredHeadline('ADMISSIONS','48%',11,.73);
    const closing=motionLayer(o,{left:'5%',right:'5%',top:'58%',display:'flex',flexDirection:'column',alignItems:'center',gap:'2.5cqw',textAlign:'center'});
-   const nowOpenEl=add(closing,'div','NOW OPEN',{background:navy,color:white,padding:'1.4cqw 3cqw',borderRadius:'3cqw',font:'900 15cqw/1 system-ui,sans-serif',letterSpacing:'-.045em',textAlign:'center',maxWidth:'100%',whiteSpace:'nowrap',boxShadow:'0 1cqw 2.6cqw #0003'});
+   const nowOpenEl=add(closing,'div','NOW OPEN',{background:white,color:navy,padding:'1.4cqw 3cqw',borderRadius:'3cqw',font:'900 15cqw/1 system-ui,sans-serif',letterSpacing:'-.045em',textAlign:'center',maxWidth:'100%',whiteSpace:'nowrap',boxShadow:'0 1cqw 2.6cqw #0003'});
    punch(nowOpenEl,.78,0);
    const subtitleEl=add(closing,'div','CLICK THE LINK IN OUR BIO TO REGISTER',{color:white,font:'750 4.5cqw/1.2 system-ui,sans-serif',textAlign:'center',maxWidth:'100%',background:'transparent'});
    punch(subtitleEl,.86,0);
