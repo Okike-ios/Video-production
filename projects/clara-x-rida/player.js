@@ -1,4 +1,4 @@
-import {createSoundDesign} from './sound-design.js?v=phase04-mix02';
+import {createSoundDesign} from './sound-design.js?v=phase04-mix03';
 const data=await fetch('./timeline.json').then(r=>{if(!r.ok)throw Error('Timeline unavailable');return r.json()});
 const {duration,scenes:original}=data;let scenes=structuredClone(original),active=-1,selected=0;const $=id=>document.getElementById(id),a=$('audio'),stage=$('stage');
 const images=[...Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')),'21A','21B','22A','22B','22C','23A','23B','23C'];
