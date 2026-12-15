@@ -180,9 +180,21 @@ function batchTwoLayout(i){
   const arrow=shape('path',{d:'M 230 24 L 252 24 L 245 46',fill:'none',stroke:'#ffd47e','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round',opacity:0});
   updates.push(p=>{trend.setAttribute('stroke-dashoffset',1-ease01((p-.79)/.16));arrow.setAttribute('opacity',ease01((p-.93)/.04))});
  }else if(i===7){
-  editorial([['Interior','design'],['business.']],[.25,.36,.51],'50%');
-  const launch=card({left:'8%',top:'13%',fontSize:'3.8cqw',display:'flex',alignItems:'center',gap:'2cqw'});
-  const dot=document.createElement('span');Object.assign(dot.style,{color:'#638b6b',fontSize:'5cqw'});dot.textContent='●';launch.append(dot,document.createTextNode('Business launched'));enter(launch,.12,.08);
+  const panel=card({left:'8%',top:'12%',width:'65%',padding:'3cqw',fontSize:'4cqw',lineHeight:'1.35'});
+  enter(panel,.08,.08);
+  const heading=document.createElement('div');heading.textContent='Business setup';Object.assign(heading.style,{fontSize:'4.7cqw',fontWeight:'800',marginBottom:'2cqw'});panel.append(heading);
+  const rows=['Open design business','Set up brand page','Start taking clients'].map((label,j)=>{
+   const row=document.createElement('div');Object.assign(row.style,{display:'flex',alignItems:'center',gap:'2cqw',marginTop:'1.5cqw'});
+   const box=document.createElement('span');Object.assign(box.style,{width:'4.6cqw',height:'4.6cqw',flex:'0 0 auto',border:'2px solid #b8a7b3',borderRadius:'1cqw',display:'grid',placeItems:'center',color:'#fff',fontWeight:'900'});
+   const text=document.createElement('span');text.textContent=label;row.append(box,text);panel.append(row);return {row,box,text,delay:.20+j*.10};
+  });
+  const burst=motionLayer(overlay,{left:'50%',top:'53%',width:'26cqw',height:'26cqw',borderRadius:'50%',border:'0.6cqw solid #43a66d',opacity:'0'});
+  const stamp=motionLayer(overlay,{left:'50%',top:'53%',padding:'2.5cqw 4cqw',border:'0.8cqw double #24864e',borderRadius:'1.5cqw',background:'rgba(255,255,255,.96)',color:'#24864e',font:'900 6cqw/1 system-ui,sans-serif',letterSpacing:'.035em',whiteSpace:'nowrap',boxShadow:'0 2cqw 5cqw #1f7d4a44',opacity:'0',zIndex:'6'});stamp.textContent='BUSINESS STARTED';
+  updates.push(p=>{
+   rows.forEach(({row,box,text,delay})=>{const q=ease01((p-delay)/.08),checked=p>=delay+.08;row.style.opacity=String(q);row.style.transform='translateX('+((1-q)*14)+'px)';box.style.background=checked?'#24864e':'#fff';box.style.borderColor=checked?'#24864e':'#b8a7b3';box.textContent=checked?'✓':'';text.style.color=checked?'#24864e':'#493544'});
+   const q=clamp01((p-.50)/.12),e=ease01(q);stamp.style.opacity=String(Math.min(1,q*6));stamp.style.transform='translate(-50%,-50%) scale('+(1+1.5*(1-e)+.10*Math.sin(Math.PI*q))+') rotate(-8deg)';
+   const b=clamp01((p-.56)/.20);burst.style.opacity=String(p<.56?0:.7*(1-b));burst.style.transform='translate(-50%,-50%) scale('+(.4+2.2*b)+')';
+  });
  }else if(i===8){
   const ai=card({left:'8%',right:'8%',top:'13%',padding:'3cqw',fontSize:'4cqw'});
   const label=document.createElement('div');label.textContent='✦  Generating design ideas';const track=document.createElement('div');Object.assign(track.style,{height:'1.8cqw',borderRadius:'2cqw',background:'#eadfe6',marginTop:'2cqw',overflow:'hidden'});const bar=document.createElement('div');Object.assign(bar.style,{height:'100%',width:'0%',background:'#a46b91',borderRadius:'2cqw'});track.append(bar);ai.append(label,track);enter(ai,.18,.08);
