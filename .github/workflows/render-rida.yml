@@ -1,0 +1,41 @@
+name: Render RIDA MP4
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/render-rida.yml'
+      - 'projects/clara-x-rida/render-mp4.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: rida-mp4-render
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install rendering tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Render video and mixed audio
+        run: node projects/clara-x-rida/render-mp4.mjs
+      - name: Verify video
+        run: ffprobe -v error -show_streams -show_format render-output/RIDA-Meet-Clara.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RIDA-Meet-Clara-MP4
+          path: render-output/RIDA-Meet-Clara.mp4
+      - name: Publish downloadable review export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view rida-review-mp4 >/dev/null 2>&1 || gh release create rida-review-mp4 --title "RIDA Meet Clara – Review MP4" --notes "Review export; narration correction and final audio approval pending." --prerelease
+          gh release upload rida-review-mp4 render-output/RIDA-Meet-Clara.mp4 --clobber
