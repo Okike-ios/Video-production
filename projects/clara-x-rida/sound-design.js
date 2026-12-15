@@ -1,6 +1,6 @@
 /* Phase 04: original synthesized sound design. No external audio assets.
    All cue positions refer to the visual animation's existing scene-relative clock. */
-export function createSoundDesign(audio,getScenes,getEnd){
+export function createSoundDesign(audio,getScenes,getEnd,offlineContext=null){
  const C=window.AudioContext||window.webkitAudioContext;
  let ctx,master,noise,lastTime=null,next=0,events=[],active=new Set(),volume=.78,enabled=true,scheduledSignature='';
  const cues=[
@@ -34,8 +34,8 @@ export function createSoundDesign(audio,getScenes,getEnd){
   scheduledSignature=scenes.map(s=>s.start).join(',');next=0;
  }
  function init(){
-  if(!C)return false;if(ctx)return true;
-  ctx=new C();master=ctx.createGain();master.gain.value=enabled?volume*2.6:0;
+  if(!C&&!offlineContext)return false;if(ctx)return true;
+  ctx=offlineContext||new C();master=ctx.createGain();master.gain.value=enabled?volume*2.6:0;
   const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-12;compressor.ratio.value=4;compressor.attack.value=.004;compressor.release.value=.12;master.connect(compressor);compressor.connect(ctx.destination);
   noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate);const d=noise.getChannelData(0);let seed=123456789;for(let i=0;i<d.length;i++){seed=(1664525*seed+1013904223)>>>0;d[i]=seed/2147483648-1}
   return true;
@@ -80,7 +80,7 @@ export function createSoundDesign(audio,getScenes,getEnd){
    case 'rise':N(.52,.12,300,2400,.31);T(100,220,.46,.075,'sine',0,.28);break;
    case 'shimmer':N(.60,.16,900,3800,.25);for(let j=0;j<8;j++)T(400+j*100,320+j*95,.055,.036,'triangle',j*.055);break;
   }
-  setTimeout(()=>{try{pan.disconnect()}catch{}},1800);
+  if(!offlineContext)setTimeout(()=>{try{pan.disconnect()}catch{}},1800);
  }
  function stop(){for(const n of active){try{n.stop()}catch{}}active.clear();lastTime=null;}
  function sync(){
@@ -93,5 +93,5 @@ export function createSoundDesign(audio,getScenes,getEnd){
  }
  async function unlock(){if(!init())return false;try{await ctx.resume();return true}catch{return false}}
  rebuild();audio.addEventListener('pause',stop);audio.addEventListener('seeking',stop);audio.addEventListener('ended',stop);audio.addEventListener('ratechange',stop);audio.addEventListener('waiting',stop);
- return {unlock,sync,setVolume(v){volume=Math.max(0,Math.min(1,v));if(master)master.gain.setTargetAtTime(enabled?volume*2.6:0,ctx.currentTime,.025)},setEnabled(v){enabled=!!v;if(!enabled)stop();if(master)master.gain.setTargetAtTime(enabled?volume*2.6:0,ctx.currentTime,.025)},get count(){return events.length}};
+ return {unlock,sync,async renderOffline(){if(!offlineContext)throw Error('Offline context required');init();rebuild();if(enabled)for(const e of events)effect(e,e.t);return ctx.startRendering()},setVolume(v){volume=Math.max(0,Math.min(1,v));if(master)master.gain.setTargetAtTime(enabled?volume*2.6:0,ctx.currentTime,.025)},setEnabled(v){enabled=!!v;if(!enabled)stop();if(master)master.gain.setTargetAtTime(enabled?volume*2.6:0,ctx.currentTime,.025)},get count(){return events.length}};
 }
