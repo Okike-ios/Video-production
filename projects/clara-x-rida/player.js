@@ -483,8 +483,8 @@ function batchFourLayout(i){
     const el=add(wrap,'div',label,{color,font:'900 '+size+'cqw/1.02 system-ui,sans-serif',letterSpacing:'-.045em',textAlign:'center',maxWidth:'100%',...(color===blue?{background:white,padding:'0.7cqw 2cqw'}:{})});
     return punch(el,at,0,exit);
    };
-   centeredHeadline('YOUR PASSION.','12%',10,.025,white,.27);
-   centeredHeadline('YOUR PROFESSION.','23%',9,.13,blue,.32);
+   centeredHeadline('YOUR PASSION.','43.8%',10,.025,white,.27);
+   centeredHeadline('YOUR PROFESSION.','50.4%',9,.13,blue,.32);
    const mark=motionLayer(o,{left:'30%',right:'30%',top:'8%',height:'13%',background:'transparent',padding:'2cqw'});logo(mark);punch(mark,.55,0);
    centeredHeadline('RIDA 2027','25%',12,.59);
    centeredHeadline('JANUARY COHORT','35%',8,.65,blue);
