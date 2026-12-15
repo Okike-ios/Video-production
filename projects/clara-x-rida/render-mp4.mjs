@@ -17,7 +17,10 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ridaExport,{timeout:120000});
  await page.evaluate(()=>window.ridaExport.prepare());
- // Check the logo scene before committing to thousands of frames.
+ // Preflight the expanded orchestration diagram and logo before the full export.
+ await page.evaluate(()=>window.ridaExport.frame(95.80));
+ await page.locator('#stage').screenshot({type:'jpeg',quality:95});
+ console.log('Orchestration graphic preflight passed');
  await page.evaluate(()=>window.ridaExport.frame(97.95));
  await page.locator('#stage').screenshot({type:'jpeg',quality:95});
  console.log('RIDA logo preflight passed');
