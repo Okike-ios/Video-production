@@ -400,13 +400,9 @@ function batchFourLayout(i){
     shape(contours,'path',{d:'M 900 '+(1530-k)+' Q '+(860-k*.7)+' '+(1515-k)+' '+(825-k)+' '+(1560-k*.35)+' T '+(740-k)+' 1600',fill:'none',stroke:'#fff','stroke-width':'1.6'});
    }
    const words=[
-    ['AND','#fff','Arial Black, system-ui, sans-serif','23cqw',false,0,.23],
     ['THIS',yellow,'Georgia, serif','27cqw',true,.23,.57],
     ['IS','#fff','Impact, Arial Black, sans-serif','32cqw',false,.57,.81],
-    ['WHERE',yellow,'Arial Black, system-ui, sans-serif','21cqw',false,.81,1.20],
-    ['RIDA','#fff','Arial Black, system-ui, sans-serif','30cqw',false,1.20,1.59],
-    ['COMES',yellow,'Georgia, serif','23cqw',true,1.59,1.99],
-    ['IN','#fff','Impact, Arial Black, sans-serif','36cqw',false,1.99,2.30]
+    ['WHERE',yellow,'Arial Black, system-ui, sans-serif','21cqw',false,.81,1.20]
    ];
    const stomp=(el,time,start,finish)=>{const q=clamp01((time-start)/.15),z=q-1,e=1+2.7*z*z*z+1.7*z*z;el.style.opacity=time>=start&&time<finish?String(Math.min(1,q*12)): '0';el.style.transform='scale('+(1+.85*(1-e))+') translateY('+((1-e)*-12)+'%)'};
    words.forEach(([word,color,family,size,italic,start,finish])=>{
@@ -416,7 +412,7 @@ function batchFourLayout(i){
    });
    const logoWrap=motionLayer(o,{left:'5%',right:'5%',top:'19%',height:'62%',display:'grid',placeItems:'center',background:'transparent',opacity:'0'});
    const heroLogo=logo(logoWrap,{width:'100%',height:'100%',objectFit:'contain',objectPosition:'center'});
-   updates.push(p=>{const t=p*sec,q=clamp01((t-2.30)/.23),z=q-1,e=1+2.7*z*z*z+1.7*z*z;logoWrap.style.opacity=t<2.30?'0':String(Math.min(1,q*12)*(1-ease01((t-3.48)/.20)));logoWrap.style.transform='scale('+(1+.95*(1-e))+')'});
+   updates.push(p=>{const t=p*sec,q=clamp01((t-1.20)/.23),z=q-1,e=1+2.7*z*z*z+1.7*z*z;logoWrap.style.opacity=t<1.20?'0':String(Math.min(1,q*12)*(1-ease01((t-3.48)/.20)));logoWrap.style.transform='scale('+(1+.95*(1-e))+')'});
    // Preserve the remainder of Scene 21's academy, location and learning-mode information.
    headline('INTERIOR DESIGN','7%',8,3.72/sec);
    headline('ACADEMY','15%',13,4.02/sec,white);
