@@ -2,7 +2,7 @@
    All cue positions refer to the visual animation's existing scene-relative clock. */
 export function createSoundDesign(audio,getScenes,getEnd){
  const C=window.AudioContext||window.webkitAudioContext;
- let ctx,master,noise,lastTime=null,next=0,events=[],active=new Set(),volume=.55,enabled=true,scheduledSignature='';
+ let ctx,master,noise,lastTime=null,next=0,events=[],active=new Set(),volume=.78,enabled=true,scheduledSignature='';
  const cues=[
  [[.01,'soft',.42]],
  [[.015,'type',.30],[.075,'type',.24],[.115,'type',.27],[.205,'warm',.44],[.39,'pop',.42],[.57,'pop',.40],[.72,'pop',.45]],
@@ -35,8 +35,8 @@ export function createSoundDesign(audio,getScenes,getEnd){
  }
  function init(){
   if(!C)return false;if(ctx)return true;
-  ctx=new C();master=ctx.createGain();master.gain.value=enabled?volume:0;
-  const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-17;compressor.ratio.value=3;compressor.attack.value=.004;compressor.release.value=.12;master.connect(compressor);compressor.connect(ctx.destination);
+  ctx=new C();master=ctx.createGain();master.gain.value=enabled?volume*2.6:0;
+  const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-12;compressor.ratio.value=4;compressor.attack.value=.004;compressor.release.value=.12;master.connect(compressor);compressor.connect(ctx.destination);
   noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate);const d=noise.getChannelData(0);let seed=123456789;for(let i=0;i<d.length;i++){seed=(1664525*seed+1013904223)>>>0;d[i]=seed/2147483648-1}
   return true;
  }
@@ -93,5 +93,5 @@ export function createSoundDesign(audio,getScenes,getEnd){
  }
  async function unlock(){if(!init())return false;try{await ctx.resume();return true}catch{return false}}
  rebuild();audio.addEventListener('pause',stop);audio.addEventListener('seeking',stop);audio.addEventListener('ended',stop);audio.addEventListener('ratechange',stop);audio.addEventListener('waiting',stop);
- return {unlock,sync,setVolume(v){volume=Math.max(0,Math.min(1,v));if(master)master.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.025)},setEnabled(v){enabled=!!v;if(!enabled)stop();if(master)master.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.025)},get count(){return events.length}};
+ return {unlock,sync,setVolume(v){volume=Math.max(0,Math.min(1,v));if(master)master.gain.setTargetAtTime(enabled?volume*2.6:0,ctx.currentTime,.025)},setEnabled(v){enabled=!!v;if(!enabled)stop();if(master)master.gain.setTargetAtTime(enabled?volume*2.6:0,ctx.currentTime,.025)},get count(){return events.length}};
 }
