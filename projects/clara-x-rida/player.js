@@ -319,7 +319,7 @@ function batchThreeTick(i,t){
 
 // Decode the original logo locally, remove its near-white background with alpha
 // recovery at antialiased edges, and sample the most frequent saturated blue.
-let ridaBrandPromise;
+let ridaBrandPromise,ridaBrandReady;
 function getRidaBrand(){
  if(!ridaBrandPromise)ridaBrandPromise=new Promise((resolve,reject)=>{
   const src=new Image();src.onload=()=>{try{
@@ -335,7 +335,7 @@ function getRidaBrand(){
    // White reverse logo for dark blue backgrounds; preserve the recovered alpha.
    for(let i=0;i<d.length;i+=4){d[i]=255;d[i+1]=255;d[i+2]=255}
    ctx.putImageData(data,0,0);
-   resolve({blue,transparent,reverse:c.toDataURL('image/png')});
+   ridaBrandReady={blue,transparent,reverse:c.toDataURL('image/png')};resolve(ridaBrandReady);
   }catch(e){reject(e)}};src.onerror=reject;src.src=media.logo;
  });
  return ridaBrandPromise;
@@ -351,7 +351,7 @@ function batchFourLayout(i){
  const background=i<20?photo(key(i)):null;
  const wash=motionLayer(o,{inset:'0',background:'linear-gradient(0deg,#23142c99,transparent 67%)'});
  const editorial=(lines,start,exit=null,top='48%')=>{const wrap=motionLayer(o,{left:'5%',right:'5%',top,transform:'translateY(-50%)',textAlign:'center',color:'#fff',fontFamily:'Georgia,serif',fontWeight:'bold',lineHeight:'1.08',textShadow:'0 2px 6px #26152d,0 0 16px #26152daa'});let k=0;lines.forEach((words,j)=>{const line=add(wrap,'div','',{display:'flex',justifyContent:'center',gap:'.2em',fontSize:j===lines.length-1?'10cqw':'7cqw',color:j===lines.length-1?'#ffd47e':'#fff',fontStyle:j===lines.length-1?'italic':'normal'});words.forEach(word=>cue(add(line,'span',word,{display:'inline-block'}),start+k++*.035,.07,1,exit,true))});return wrap};
- const logo=(parent,style={})=>{const el=document.createElement('img');el.alt='Official RIDA logo';Object.assign(el.style,{objectFit:'contain',width:'100%',height:'100%',background:'transparent',...style});parent.append(el);getRidaBrand().then(b=>{el.src=i>=20?b.reverse:b.transparent}).catch(()=>{el.src=media.logo});return el};
+ const logo=(parent,style={})=>{const el=document.createElement('img');el.alt='Official RIDA logo';Object.assign(el.style,{objectFit:'contain',width:'100%',height:'100%',background:'transparent',...style});parent.append(el);if(ridaBrandReady){el.src=i>=20?ridaBrandReady.reverse:ridaBrandReady.transparent}else{getRidaBrand().then(b=>{el.src=i>=20?b.reverse:b.transparent}).catch(()=>{el.src=media.logo})}return el};
  const svg=(parent,view)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox',view);Object.assign(e.style,{width:'100%',height:'100%',display:'block'});parent.append(e);return e};
  const shape=(parent,tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.append(e);return e};
  if(i===16){
@@ -527,7 +527,8 @@ window.ridaExport={
  async frame(t){
   const i=Math.max(0,scenes.findLastIndex(s=>s.start<=t+.0001));if(i!==active){active=i;layout(i)}
   batchOneTick(i,t);batchTwoTick(i,t);batchThreeTick(i,t);batchFourTick(i,t);
-  await Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode().catch(()=>{throw Error('Image failed: '+im.src)})));
+  await Promise.resolve();
+  await Promise.all([...stage.querySelectorAll('img')].map(async im=>{for(let attempt=0;attempt<3;attempt++){try{await im.decode();if(im.naturalWidth>0)return}catch{}await new Promise(resolve=>setTimeout(resolve,30))}throw Error('Image failed: '+(im.alt||im.src.slice(0,120)))}));
   await new Promise(resolve=>requestAnimationFrame(resolve));
  },
  async audio(){
