@@ -241,7 +241,20 @@ function batchTwoTick(i,t){
 function batchThreeLayout(i){
  const img=image(key(i));Object.assign(img.style,{position:'absolute',inset:'0',transformOrigin:'50% 50%',willChange:'transform,filter'});stage.append(img);
  const o=motionLayer(stage,{inset:'0',overflow:'hidden',containerType:'inline-size'}),updates=[];
- const enter=(el,start,span=.10,dx=0,dy=18,exit=null)=>{updates.push(p=>{const q=ease01((p-start)/span),out=exit?ease01((p-exit[0])/(exit[1]-exit[0])):0;el.style.opacity=String(q*(1-out));el.style.transform='translate('+((1-q)*dx)+'px,'+((1-q)*dy-10*out)+'px) scale('+(.94+.06*q)+')'});return el};
+ const enter=(el,start,span=.10,dx=0,dy=18,exit=null)=>{
+  updates.push(p=>{
+   // Quick off-screen-style arrival with a controlled overshoot; final pose is unchanged.
+   const seconds=Math.max(.1,end(i)-scenes[i].start);
+   const raw=clamp01((p-start)/Math.min(span,.28/seconds));
+   const z=raw-1,arrival=1+2.7*z*z*z+1.7*z*z;
+   const out=exit?ease01((p-exit[0])/(exit[1]-exit[0])):0;
+   const horizontal=dx!==0,vertical=dy!==0;
+   const travelX=horizontal?Math.sign(dx)*Math.max(Math.abs(dx)*3,el.clientWidth*.85):0;
+   const travelY=vertical?Math.sign(dy)*Math.max(Math.abs(dy)*3,el.clientHeight*.8):0;
+   el.style.opacity=String(Math.min(1,raw*8)*(1-out));
+   el.style.transform='translate('+((1-arrival)*travelX)+'px,'+((1-arrival)*travelY-10*out)+'px) scale('+(1-.12*(1-arrival))+') rotate('+((1-arrival)*(horizontal?Math.sign(dx)*-5:0))+'deg)';
+  });return el;
+ };
  const panel=(style={})=>motionLayer(o,{background:'rgba(255,250,247,.96)',borderRadius:'3cqw',padding:'3cqw',boxShadow:'0 2cqw 6cqw #30202d44',color:'#45333e',font:'650 4.3cqw/1.3 system-ui,sans-serif',...style});
  const node=(parent,tag,content,style={})=>{const el=document.createElement(tag);el.textContent=content;Object.assign(el.style,style);parent.append(el);return el};
  const header=(parent,label)=>node(parent,'div',label,{fontWeight:'850',fontSize:'5cqw',marginBottom:'2cqw'});
