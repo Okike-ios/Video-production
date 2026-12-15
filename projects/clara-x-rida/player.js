@@ -202,9 +202,27 @@ function batchTwoLayout(i){
   editorial([['Creativity','+'],['AI']],[.05,.09,.15],'48%',[.38,.47]);
   const ready=motionText(overlay,'✧',{right:'10%',top:'41%',fontSize:'15cqw',color:'#ffd47e',textShadow:'0 2px 10px #38233188'});enter(ready,.70,.09,-1);
  }else if(i===9){
-  // Let the approved client image breathe; one brief editorial emphasis only.
-  editorial([['Impressed'],['clients.']],[.10,.22],'48%',[.55,.65]);
-  const check=card({left:'8%',top:'13%',fontSize:'4.3cqw',display:'flex',gap:'2cqw'});const tick=document.createElement('span');tick.textContent='✓';tick.style.color='#588263';check.append(tick,document.createTextNode('New projects'));enter(check,.67,.10);
+  // Client satisfaction transitions into a rapid, illustrative project influx.
+  const approval=(label,mark,side,top,start,color)=>{const el=card({[side]:'7%',top,fontSize:'4.6cqw',display:'flex',alignItems:'center',gap:'2cqw',zIndex:'4'});const icon=document.createElement('span');icon.textContent=mark;Object.assign(icon.style,{color,fontSize:'5cqw',fontWeight:'900'});el.append(icon,document.createTextNode(label));enter(el,start,.08,side==='left'?1:-1,[.34,.43]);};
+  approval('Looks amazing!','✓','left','13%',.04,'#328751');
+  approval('Let’s proceed.','★★★★★','right','25%',.16,'#d6a348');
+  const tray=motionLayer(overlay,{left:'9%',right:'9%',bottom:'8%',padding:'3cqw',borderRadius:'3cqw',background:'rgba(255,255,255,.96)',boxShadow:'0 2cqw 6cqw #34283240',opacity:'0',zIndex:'3'});
+  const head=document.createElement('div');Object.assign(head.style,{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'2cqw',color:'#3f2d39',font:'800 5cqw system-ui,sans-serif'});
+  const title=document.createElement('span');title.textContent='Incoming Projects';
+  const badge=document.createElement('span');Object.assign(badge.style,{background:'#7a294f',color:'#fff',borderRadius:'999px',width:'8cqw',height:'8cqw',display:'grid',placeItems:'center',fontSize:'4.4cqw'});badge.textContent='0';head.append(title,badge);tray.append(head);
+  const rows=[['Living Room Design','New inquiry','#d7b37a'],['2-Bed Apartment','Approved','#3b9b62'],['Office Refresh','Consultation','#8d6aa0'],['Bedroom Makeover','New project','#c9857a'],['Shortlet Interior','New inquiry','#6f8f84']].map(([label,status,color],j)=>{
+   const row=document.createElement('div');Object.assign(row.style,{display:'flex',alignItems:'center',gap:'2cqw',padding:'1.7cqw',marginTop:'1.2cqw',background:'#f7f1f5',borderRadius:'1.8cqw',boxShadow:'0 .5cqw 1cqw #34283215'});
+   const icon=document.createElement('span');Object.assign(icon.style,{width:'7cqw',height:'7cqw',flex:'0 0 auto',borderRadius:'1.2cqw',background:color,color:'#fff',display:'grid',placeItems:'center',fontSize:'4cqw'});icon.textContent=['⌂','▦','▤','⌂','▦'][j];
+   const body=document.createElement('div');Object.assign(body.style,{flex:'1',minWidth:'0',font:'750 3.8cqw/1.2 system-ui,sans-serif',color:'#3f2d39'});body.textContent=label;
+   const tag=document.createElement('span');Object.assign(tag.style,{font:'650 2.8cqw system-ui,sans-serif',color:'#67465b',whiteSpace:'nowrap'});tag.textContent=status;
+   row.append(icon,body,tag);tray.append(row);return {row,delay:.40+j*.095,dir:j%2===0?-1:1};
+  });
+  updates.push(p=>{
+   const t=ease01((p-.32)/.11);tray.style.opacity=String(t);tray.style.transform='translateY('+((1-t)*20)+'%) scale('+(.95+.05*t)+')';
+   let count=0,pulse=0;
+   rows.forEach(({row,delay,dir})=>{const q=clamp01((p-delay)/.105),e=1-Math.pow(1-q,3);row.style.opacity=String(Math.min(1,q*5));row.style.transform='translateX('+(dir*(1-e)*115)+'%) scale('+(.9+.1*e)+')';if(q>=.5){count++;pulse=Math.max(pulse,Math.sin(Math.PI*clamp01((p-delay-.0525)/.09)))}});
+   badge.textContent=String(count);badge.style.transform='scale('+(1+.20*pulse)+')';
+  });
  }
  stage._batchTwo={i,img,entries,updates};
 }
