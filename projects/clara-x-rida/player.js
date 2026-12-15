@@ -40,6 +40,19 @@ function batchOneLayout(i){
    const icon=document.createElement('span');Object.assign(icon.style,{width:'3.5cqw',height:'3.5cqw',borderRadius:j===0?'50%':'20%',background:swatches[j],display:'inline-block',border:j===1?'1px dashed #79695c':'none'});item.append(icon,document.createTextNode(label));
    cue(item,[.39,.57,.72][j],[.43,.61,.76][j],24);
   });
+ }else if(i===2){
+  // Scene 03: accumulate words in a fixed editorial composition, held through the cut.
+  const headline=motionLayer(overlay,{left:'7%',right:'7%',top:'50%',transform:'translateY(-50%)',textAlign:'center',fontFamily:'Georgia, Times New Roman, serif',fontWeight:'bold',lineHeight:'1.08',letterSpacing:'-.045em',color:'#fff',textShadow:'0 2px 4px #302032,0 0 13px #302032aa'});
+  const lines=[['One','day,'],['Clara','furnishes','her'],['apartment.']];
+  const starts=[.015,.10,.24,.36,.49,.57];
+  let j=0;
+  lines.forEach((words,k)=>{
+   const line=document.createElement('div');Object.assign(line.style,{display:'flex',justifyContent:'center',gap:'.22em',whiteSpace:'nowrap',fontSize:k===2?'12cqw':k===0?'7.7cqw':'7.3cqw',fontStyle:k===2?'italic':'normal',color:k===2?'#ffd47e':'#fff'});headline.append(line);
+   words.forEach(word=>{
+    const el=document.createElement('span');el.textContent=word;el.style.display='inline-block';line.append(el);
+    cue(el,starts[j],starts[j]+.08,24);j++;
+   });
+  });
  }else if(i===3){
   // A single continuous image morph into a mock social post; all geometry follows the audio clock.
   const backdrop=motionLayer(overlay,{inset:'0',background:'linear-gradient(145deg,#ead9df,#f9f0e7 58%,#c6b5c4)',opacity:'0'});
