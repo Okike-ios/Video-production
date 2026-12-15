@@ -1,5 +1,3 @@
 # Video Production
 
-Code-driven video production workspace for Meet Clara — RIDA January 2027.
-
-Phase 01: scene assembly and narration synchronization. Original media retained in Google Drive. No intermediate MP4 exports. Review timings remain provisional until checked against the recording.
+Meet Clara — RIDA. Phase 01 v0.2. Preview source and provisional timing. Media migration is incomplete until all 31 assets are committed. Original package: https://drive.google.com/file/d/1Zi50_GSVO-w4vGgS6ZzDkLSoumvWTZDt/view?usp=drivesdk . No intermediate MP4.
