@@ -4,8 +4,49 @@ const images=[...Array.from({length:20},(_,i)=>String(i+1).padStart(2,'0')),'21A
 const media=Object.fromEntries(images.map(k=>[k,'assets/images/'+k+'.png']));Object.assign(media,{'21A':'assets/images/21A.jpg',logo:'assets/branding/logo.png',narration:'assets/audio/narration.mp3'});a.src=media.narration;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');const end=i=>scenes[i+1]?.start??duration;const key=i=>String(i+1).padStart(2,'0');
 function image(k){const el=document.createElement('img');el.src=media[k];el.alt='Scene '+k+' — media unavailable if not loaded';return el}
-function layout(i){stage.querySelectorAll('video').forEach(v=>v.pause());stage.replaceChildren();if(i<20){stage.append(image(key(i)))}else if(i===20){const c=document.createElement('div');Object.assign(c.style,{display:'grid',gridTemplateRows:'minmax(0,1fr) minmax(0,0.65fr) minmax(0,1fr)',width:'100%',height:'100%',background:'#fff',padding:'8px'});const top=image('21A'),bottom=image('21B'),space=document.createElement('div');top.alt='Port Harcourt aerial overview';bottom.alt='RIDA location map';for(const el of [top,bottom])Object.assign(el.style,{objectFit:'contain',minHeight:'0',width:'100%',height:'100%'});space.setAttribute('aria-hidden','true');c.append(top,space,bottom);stage.append(c)}else if(i<23){const c=document.createElement('div');c.className='triple';['A','B','C'].forEach(s=>c.append(image(key(i)+s)));stage.append(c)}else{const c=document.createElement('div');c.className='wall';images.forEach(k=>c.append(image(k)));stage.append(c)}}
-function sync(force=false){const t=a.currentTime;const i=Math.max(0,scenes.findLastIndex(s=>s.start<=t+.0001));if(i!==active){active=i;selected=i;layout(i);$('current').textContent='Scene '+key(i)+' · '+scenes[i].title;$('script').textContent=scenes[i].script;document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===i));force=true}for(const v of stage.querySelectorAll('video')){if(v.readyState>=1&&Number.isFinite(v.duration)&&v.duration>0){const target=(t-scenes[i].start)%v.duration;if(force||Math.abs(v.currentTime-target)>.22)v.currentTime=target;if(a.paused)v.pause();else if(v.paused)v.play().catch(()=>{})}}$('seek').value=t;$('clock').textContent=fmt(t)+' / '+fmt(duration);$('play').textContent=a.paused?'▶ Play':'Ⅱ Pause'}
+
+/* Phase 03 / Batch 01: audio-clock-driven motion, scenes 01–04 only. */
+const clamp01=n=>Math.max(0,Math.min(1,n));
+const ease01=n=>{n=clamp01(n);return n*n*(3-2*n)};
+function motionLayer(parent,style={}){const el=document.createElement('div');Object.assign(el.style,{position:'absolute',pointerEvents:'none',...style});parent.append(el);return el}
+function motionText(parent,content,style={}){const el=motionLayer(parent,{color:'#fff',fontFamily:'system-ui,sans-serif',fontWeight:'750',lineHeight:'1.08',...style});el.textContent=content;return el}
+function batchOneLayout(i){
+ const img=image(key(i));Object.assign(img.style,{position:'absolute',inset:'0',transformOrigin:i===2?'50% 55%':'50% 48%',willChange:'transform'});stage.append(img);
+ const overlay=motionLayer(stage,{inset:'0',overflow:'hidden',containerType:'inline-size'});
+ const cues=[];
+ const cue=(el,start,finish,offset=12)=>cues.push({el,start,finish,offset});
+ if(i===0){
+  motionLayer(overlay,{inset:'62% 0 0',background:'linear-gradient(transparent,rgba(30,21,27,.62))'});
+  const title=motionText(overlay,'Meet Clara.',{left:'9%',right:'8%',bottom:'14%',fontSize:'11cqw',letterSpacing:'-.045em',textShadow:'0 2px 12px #38233166'});
+  cue(title,0.02,0.30);
+ }else if(i===1){
+  const labels=['Colours','Textures','Beautiful spaces'];
+  const swatches=['#d5a0ad','#e6d6bd','#829686'];
+  labels.forEach((label,j)=>{
+   const item=motionLayer(overlay,{left:'8%',bottom:(30-j*7)+'%',display:'flex',alignItems:'center',gap:'2cqw',padding:'2cqw 3cqw',borderRadius:'1.5cqw',background:'rgba(255,255,255,.94)',color:'#342832',fontSize:'5cqw',fontWeight:'650',boxShadow:'0 2px 10px #0002'});
+   const icon=document.createElement('span');Object.assign(icon.style,{width:'3.5cqw',height:'3.5cqw',borderRadius:j===0?'50%':'20%',background:swatches[j],display:'inline-block',border:j===1?'1px dashed #79695c':'none'});item.append(icon,document.createTextNode(label));
+   cue(item,[.39,.57,.72][j],[.48,.66,.82][j],10);
+  });
+ }else if(i===3){
+  const panel=motionLayer(overlay,{left:'8%',right:'8%',bottom:'12%',background:'rgba(255,255,255,.96)',borderRadius:'3cqw',padding:'3cqw',boxShadow:'0 4px 20px #0003',color:'#352d35',fontSize:'4cqw',fontWeight:'600',display:'flex',alignItems:'center',gap:'3cqw'});
+  const avatar=document.createElement('span');Object.assign(avatar.style,{display:'grid',placeItems:'center',width:'8cqw',height:'8cqw',borderRadius:'50%',background:'#d5a0ad',color:'#382331'});avatar.textContent='C';
+  const label=document.createElement('span');label.textContent='Clara · New post';
+  const share=document.createElement('span');share.textContent='↗';Object.assign(share.style,{marginLeft:'auto',fontSize:'6cqw',color:'#795367'});panel.append(avatar,label,share);
+  cue(panel,.15,.45,15);
+ }
+ stage._batchOne={img,cues,i};
+}
+function batchOneTick(i,t){
+ const state=stage._batchOne;if(!state||state.i!==i)return;
+ const p=clamp01((t-scenes[i].start)/Math.max(.1,end(i)-scenes[i].start)),e=ease01(p);
+ const scale=[1+.065*e,1.08+.025*e,1.10-.10*e,1+.07*e][i];
+ const dx=i===1?(-2+4*e):0;
+ state.img.style.transform='translateX('+dx+'%) scale('+scale+')';
+ for(const c of state.cues){const v=ease01((p-c.start)/(c.finish-c.start));c.el.style.opacity=String(v);c.el.style.transform='translateY('+((1-v)*c.offset)+'px)';}
+}
+
+function layout(i){stage.querySelectorAll('video').forEach(v=>v.pause());stage.replaceChildren();stage._batchOne=null;if(i<4){batchOneLayout(i)}else if(i<20){stage.append(image(key(i)))}else if(i===20){const c=document.createElement('div');Object.assign(c.style,{display:'grid',gridTemplateRows:'minmax(0,1fr) minmax(0,0.65fr) minmax(0,1fr)',width:'100%',height:'100%',background:'#fff',padding:'8px'});const top=image('21A'),bottom=image('21B'),space=document.createElement('div');top.alt='Port Harcourt aerial overview';bottom.alt='RIDA location map';for(const el of [top,bottom])Object.assign(el.style,{objectFit:'contain',minHeight:'0',width:'100%',height:'100%'});space.setAttribute('aria-hidden','true');c.append(top,space,bottom);stage.append(c)}else if(i<23){const c=document.createElement('div');c.className='triple';['A','B','C'].forEach(s=>c.append(image(key(i)+s)));stage.append(c)}else{const c=document.createElement('div');c.className='wall';images.forEach(k=>c.append(image(k)));stage.append(c)}}
+function sync(force=false){const t=a.currentTime;const i=Math.max(0,scenes.findLastIndex(s=>s.start<=t+.0001));if(i!==active){active=i;selected=i;layout(i);$('current').textContent='Scene '+key(i)+' · '+scenes[i].title;$('script').textContent=scenes[i].script;document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===i));force=true}batchOneTick(i,t);for(const v of stage.querySelectorAll('video')){if(v.readyState>=1&&Number.isFinite(v.duration)&&v.duration>0){const target=(t-scenes[i].start)%v.duration;if(force||Math.abs(v.currentTime-target)>.22)v.currentTime=target;if(a.paused)v.pause();else if(v.paused)v.play().catch(()=>{})}}$('seek').value=t;$('clock').textContent=fmt(t)+' / '+fmt(duration);$('play').textContent=a.paused?'▶ Play':'Ⅱ Pause'}
 function go(t){a.currentTime=Math.max(0,Math.min(t,duration));sync(true)}
 function setCut(i,v){if(i===0||!Number.isFinite(v)||v<=scenes[i-1].start+.1||v>=end(i)-.1){$('status').textContent='Cut must remain between adjacent scene starts.';draw();return}scenes[i].start=Math.round(v*100)/100;$('status').textContent='Scene '+key(i)+' starts at '+scenes[i].start.toFixed(2)+' s.';draw();active=-1;sync(true)}
 function draw(){let l=$('list'),strip=$('strip');l.replaceChildren();strip.replaceChildren();scenes.forEach((s,i)=>{let b=document.createElement('button');b.dataset.index=i;b.style.flexGrow=end(i)-s.start;b.title=key(i)+' '+s.title;b.setAttribute('aria-label',b.title);b.onclick=()=>go(s.start);strip.append(b);let r=document.createElement('div');r.className='scene';r.dataset.index=i;r.append(image(i<20?key(i):i===23?'01':key(i)+'A'));let d=document.createElement('div'),st=document.createElement('strong'),sm=document.createElement('small');st.textContent=key(i)+' · '+s.title;sm.textContent=fmt(s.start)+' – '+fmt(end(i))+' · '+(end(i)-s.start).toFixed(2)+'s';d.append(st,sm);r.append(d);let n=document.createElement('input');n.type='number';n.step='.01';n.min=0;n.max=duration;n.value=s.start.toFixed(2);n.disabled=i===0;n.setAttribute('aria-label','Start seconds for scene '+key(i));n.onclick=e=>e.stopPropagation();n.onfocus=()=>selected=i;n.onchange=()=>setCut(i,+n.value);r.append(n);r.onclick=()=>go(s.start);l.append(r)});document.querySelectorAll('[data-index]').forEach(e=>e.classList.toggle('active',+e.dataset.index===active))}
