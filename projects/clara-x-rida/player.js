@@ -20,6 +20,13 @@ function batchOneLayout(i){
   const title=motionText(overlay,'Meet Clara.',{left:'9%',right:'8%',top:'13%',fontSize:'11cqw',letterSpacing:'-.045em',textShadow:'0 2px 12px #38233166'});
   cue(title,0.01,0.18,24);
  }else if(i===1){
+  // A short editorial typography beat, then hand off the same space to the existing labels.
+  const headline=motionLayer(overlay,{left:'8%',right:'8%',top:'13%',fontFamily:'Georgia, Times New Roman, serif',fontWeight:'bold',lineHeight:'1.03',letterSpacing:'-.045em',color:'#ffd47e',textShadow:'0 2px 4px #302032,0 0 13px #302032aa'});
+  const lead=document.createElement('span');lead.textContent='Clara is naturally';Object.assign(lead.style,{display:'block',fontSize:'7.7cqw',fontStyle:'normal'});
+  const accent=document.createElement('span');accent.textContent='creative.';Object.assign(accent.style,{display:'block',fontSize:'13cqw',fontStyle:'italic',color:'#ffd47e'});
+  headline.append(lead,accent);
+  cue(headline,.015,.085,30);
+  Object.assign(cues[cues.length-1],{exitStart:.315,exitEnd:.385});
   const labels=['Colours','Textures','Beautiful spaces'];
   const swatches=['#d5a0ad','#e6d6bd','#829686'];
   labels.forEach((label,j)=>{
@@ -42,7 +49,7 @@ function batchOneTick(i,t){
  const scale=[1+.065*e,1.08+.025*e,1.10-.10*e,1+.07*e][i];
  const dx=i===1?(-2+4*e):0;
  state.img.style.transform='translateX('+dx+'%) scale('+scale+')';
- for(const c of state.cues){const q=clamp01((p-c.start)/(c.finish-c.start));const z=q-1;const v=1+2.15*z*z*z+1.15*z*z;c.el.style.opacity=String(Math.min(1,q*5));c.el.style.transform='translateX('+((v-1)*c.offset)+'px) scale('+(.88+.12*v)+')';c.el.style.transformOrigin='left center';}
+ for(const c of state.cues){const q=clamp01((p-c.start)/(c.finish-c.start));const z=q-1;const v=1+2.15*z*z*z+1.15*z*z;const out=c.exitStart===undefined?0:ease01((p-c.exitStart)/(c.exitEnd-c.exitStart));c.el.style.opacity=String(Math.min(1,q*5)*(1-out));c.el.style.transform='translateX('+((v-1)*c.offset-14*out)+'px) scale('+(.88+.12*v-.04*out)+')';c.el.style.transformOrigin='left center';}
 }
 
 function layout(i){stage.querySelectorAll('video').forEach(v=>v.pause());stage.replaceChildren();stage._batchOne=null;if(i<4){batchOneLayout(i)}else if(i<20){stage.append(image(key(i)))}else if(i===20){const c=document.createElement('div');Object.assign(c.style,{display:'grid',gridTemplateRows:'minmax(0,1fr) minmax(0,0.65fr) minmax(0,1fr)',width:'100%',height:'100%',background:'#fff',padding:'8px'});const top=image('21A'),bottom=image('21B'),space=document.createElement('div');top.alt='Port Harcourt aerial overview';bottom.alt='RIDA location map';for(const el of [top,bottom])Object.assign(el.style,{objectFit:'contain',minHeight:'0',width:'100%',height:'100%'});space.setAttribute('aria-hidden','true');c.append(top,space,bottom);stage.append(c)}else if(i<23){const c=document.createElement('div');c.className='triple';['A','B','C'].forEach(s=>c.append(image(key(i)+s)));stage.append(c)}else{const c=document.createElement('div');c.className='wall';images.forEach(k=>c.append(image(k)));stage.append(c)}}
