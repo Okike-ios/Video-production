@@ -489,12 +489,15 @@ function batchFourLayout(i){
    punch(passionLine,.025,0,.27);
    punch(professionLine,.13,0,.32);
    const mark=motionLayer(o,{left:'30%',right:'30%',top:'8%',height:'13%',background:'transparent',padding:'2cqw'});logo(mark);punch(mark,.55,0);
+   const yellow='#ffd54a',navy='#0b2f5b';
    centeredHeadline('RIDA 2027','25%',12,.59);
-   centeredHeadline('JANUARY COHORT','35%',8,.65,blue);
+   centeredHeadline('JANUARY COHORT','35%',8,.65,yellow);
    centeredHeadline('ADMISSIONS','48%',11,.73);
-   centeredHeadline('NOW OPEN','58%',15,.78,blue);
-   ribbon('CLICK THE LINK IN OUR BIO','77%',.86,{fontSize:'5cqw',textAlign:'center'});
-   ribbon('REGISTER NOW  →','86%',.90,{background:'#fff',fontSize:'6cqw',textAlign:'center'});
+   const closing=motionLayer(o,{left:'5%',right:'5%',top:'58%',display:'flex',flexDirection:'column',alignItems:'center',gap:'2.5cqw',textAlign:'center'});
+   const nowOpenEl=add(closing,'div','NOW OPEN',{background:navy,color:white,padding:'1.4cqw 3cqw',borderRadius:'3cqw',font:'900 15cqw/1 system-ui,sans-serif',letterSpacing:'-.045em',textAlign:'center',maxWidth:'100%',whiteSpace:'nowrap',boxShadow:'0 1cqw 2.6cqw #0003'});
+   punch(nowOpenEl,.78,0);
+   const subtitleEl=add(closing,'div','CLICK THE LINK IN OUR BIO TO REGISTER',{color:white,font:'750 4.5cqw/1.2 system-ui,sans-serif',textAlign:'center',maxWidth:'100%',background:'transparent'});
+   punch(subtitleEl,.86,0);
   }
  }
  stage._batchFour={i,background,updates};
