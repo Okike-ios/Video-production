@@ -421,21 +421,44 @@ function batchFourLayout(i){
    tile('23C','RENEX INTERIORS',{left:'6%',right:'6%',top:'66%',height:'23%'},.72,-1);
    ribbon('GUARANTEED INTERNSHIP','90%',.78,{fontSize:'4.4cqw'});
   }else if(i===23){
-   // Real tile geometry shrinks from full-frame images into a dense mosaic, not a scaled static grid.
+   // Edge-to-edge mosaic: six large images contract into a dense 10 x 18 image wall.
    const keys=['01','02','03','04','05','06','07','08','09','11','12','13','14','15','16','17','18','19','20','21A','21B','22A','22B','22C','23A','23B','23C'];
    const wall=motionLayer(o,{inset:'0',overflow:'hidden'});
-   const cells=keys.map((k,j)=>{const el=image(k);Object.assign(el.style,{position:'absolute',objectFit:'cover',border:'1px solid var(--rida-blue)',opacity:'0'});wall.append(el);return {el,j}});
-   updates.push(p=>{const m=ease01((p-.34)/.25);cells.forEach(({el,j})=>{const col=j%5,row=Math.floor(j/5),tx=col*20,ty=row*100/6,at=j<6?j*.047:.34+(j-6)*.006;const q=clamp01((p-at)/(.22/sec));const first=j<6;const x=first?((j%2)*50)*(1-m)+tx*m:tx;const y=first?(Math.floor(j/2)*100/3)*(1-m)+ty*m:ty;el.style.left=x+'%';el.style.top=y+'%';el.style.width=(first?50*(1-m)+20*m:20)+'%';el.style.height=(first?100/3*(1-m)+100/6*m:100/6)+'%';el.style.opacity=String(q);el.style.transform='scale('+(1.25-.25*q)+')'})});
+   const cols=10,rows=18;
+   const cells=Array.from({length:cols*rows},(_,j)=>{const el=image(keys[(j*7+Math.floor(j/cols)*3)%keys.length]);Object.assign(el.style,{position:'absolute',objectFit:'cover',opacity:'0',border:'0',display:'block'});wall.append(el);return {el,j}});
+   updates.push(p=>{
+    const m=ease01((p-.30)/.25);
+    const w=wall.clientWidth,h=wall.clientHeight;
+    if(!w||!h)return;
+    cells.forEach(({el,j})=>{
+     const col=j%cols,row=Math.floor(j/cols),first=j<6;
+     // Round shared cell boundaries so no pixel gaps can appear, even on mobile.
+     const tx=Math.round(col*w/cols),ty=Math.round(row*h/rows),tw=Math.round((col+1)*w/cols)-tx,th=Math.round((row+1)*h/rows)-ty;
+     const sx=first?Math.round(j%2*w/2):tx,sy=first?Math.round(Math.floor(j/2)*h/3):ty;
+     const sw=first?Math.round((j%2+1)*w/2)-sx:tw,sh=first?Math.round((Math.floor(j/2)+1)*h/3)-sy:th;
+     const at=first?j*.037:.27+(j-6)/174*.18;
+     const q=clamp01((p-at)/(.19/sec));
+     el.style.left=(sx+(tx-sx)*m)+'px';el.style.top=(sy+(ty-sy)*m)+'px';
+     el.style.width=(sw+(tw-sw)*m)+'px';el.style.height=(sh+(th-sh)*m)+'px';
+     el.style.opacity=String(q);el.style.transform='scale('+(1+.14*(1-q))+')';
+    });
+   });
    const tint=motionLayer(o,{inset:'0',background:'linear-gradient(0deg,var(--rida-blue),#124b9277 50%,var(--rida-blue))',opacity:'.72'});
-   headline('YOUR PASSION.','12%',10,.025,'#fff',.27);
-   headline('YOUR PROFESSION.','23%',9,.13,blue,.32);
+   // Center the actual text blocks, not just their text, while preserving punch transforms.
+   const centeredHeadline=(label,top,size,at,color=white,exit=null)=>{
+    const wrap=motionLayer(o,{left:'5%',right:'5%',top,textAlign:'center',display:'flex',justifyContent:'center'});
+    const el=add(wrap,'div',label,{color,font:'900 '+size+'cqw/1.02 system-ui,sans-serif',letterSpacing:'-.045em',textAlign:'center',maxWidth:'100%',...(color===blue?{background:white,padding:'0.7cqw 2cqw'}:{})});
+    return punch(el,at,0,exit);
+   };
+   centeredHeadline('YOUR PASSION.','12%',10,.025,white,.27);
+   centeredHeadline('YOUR PROFESSION.','23%',9,.13,blue,.32);
    const mark=motionLayer(o,{left:'30%',right:'30%',top:'8%',height:'13%',background:'transparent',padding:'2cqw'});logo(mark);punch(mark,.55,0);
-   headline('RIDA 2027','25%',12,.59);
-   headline('JANUARY COHORT','35%',8,.65,blue);
-   headline('ADMISSIONS','48%',11,.73);
-   headline('NOW OPEN','58%',15,.78,blue);
-   ribbon('CLICK THE LINK IN OUR BIO','77%',.86,{fontSize:'5cqw'});
-   ribbon('REGISTER NOW  →','86%',.90,{background:'#fff',fontSize:'6cqw'});
+   centeredHeadline('RIDA 2027','25%',12,.59);
+   centeredHeadline('JANUARY COHORT','35%',8,.65,blue);
+   centeredHeadline('ADMISSIONS','48%',11,.73);
+   centeredHeadline('NOW OPEN','58%',15,.78,blue);
+   ribbon('CLICK THE LINK IN OUR BIO','77%',.86,{fontSize:'5cqw',textAlign:'center'});
+   ribbon('REGISTER NOW  →','86%',.90,{background:'#fff',fontSize:'6cqw',textAlign:'center'});
   }
  }
  stage._batchFour={i,background,updates};
