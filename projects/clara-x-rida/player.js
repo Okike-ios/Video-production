@@ -307,6 +307,32 @@ function batchThreeTick(i,t){
 
 
 /* Phase 03 / Batch 04 — scenes 17–24. All choreography follows the audio clock. */
+
+// Decode the original logo locally, remove its near-white background with alpha
+// recovery at antialiased edges, and sample the most frequent saturated blue.
+let ridaBrandPromise;
+function getRidaBrand(){
+ if(!ridaBrandPromise)ridaBrandPromise=new Promise((resolve,reject)=>{
+  const src=new Image();src.onload=()=>{try{
+   const c=document.createElement('canvas');c.width=src.naturalWidth;c.height=src.naturalHeight;
+   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(src,0,0);
+   const data=ctx.getImageData(0,0,c.width,c.height),d=data.data,counts=new Map();
+   for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]>200&&b>r+25&&b>g+8&&b>55){const k=(r<<16)|(g<<8)|b;counts.set(k,(counts.get(k)||0)+1)}}
+   let best=0x1755a5,n=0;for(const [k,v] of counts)if(v>n){best=k;n=v}
+   const blue='#'+best.toString(16).padStart(6,'0');
+   for(let i=0;i<d.length;i+=4){const min=Math.min(d[i],d[i+1],d[i+2]);if(min>=248){d[i+3]=0;continue}const a=1-min/255;if(min>150&&a>0){for(let j=0;j<3;j++)d[i+j]=Math.max(0,Math.min(255,Math.round((d[i+j]-255*(1-a))/a)));d[i+3]=Math.round(d[i+3]*a)}}
+   ctx.putImageData(data,0,0);
+   const transparent=c.toDataURL('image/png');
+   // White reverse logo for dark blue backgrounds; preserve the recovered alpha.
+   for(let i=0;i<d.length;i+=4){d[i]=255;d[i+1]=255;d[i+2]=255}
+   ctx.putImageData(data,0,0);
+   resolve({blue,transparent,reverse:c.toDataURL('image/png')});
+  }catch(e){reject(e)}};src.onerror=reject;src.src=media.logo;
+ });
+ return ridaBrandPromise;
+}
+function applyRidaBrand(parent){getRidaBrand().then(b=>parent.style.setProperty('--rida-blue',b.blue)).catch(()=>{});}
+
 function batchFourLayout(i){
  const o=motionLayer(stage,{inset:'0',overflow:'hidden',containerType:'inline-size',background:'#38253f'}),updates=[];
  const add=(parent,tag,txt,style={})=>{const el=document.createElement(tag);el.textContent=txt;Object.assign(el.style,style);parent.append(el);return el};
@@ -316,7 +342,7 @@ function batchFourLayout(i){
  const background=i<20?photo(key(i)):null;
  const wash=motionLayer(o,{inset:'0',background:'linear-gradient(0deg,#23142c99,transparent 67%)'});
  const editorial=(lines,start,exit=null,top='48%')=>{const wrap=motionLayer(o,{left:'5%',right:'5%',top,transform:'translateY(-50%)',textAlign:'center',color:'#fff',fontFamily:'Georgia,serif',fontWeight:'bold',lineHeight:'1.08',textShadow:'0 2px 6px #26152d,0 0 16px #26152daa'});let k=0;lines.forEach((words,j)=>{const line=add(wrap,'div','',{display:'flex',justifyContent:'center',gap:'.2em',fontSize:j===lines.length-1?'10cqw':'7cqw',color:j===lines.length-1?'#ffd47e':'#fff',fontStyle:j===lines.length-1?'italic':'normal'});words.forEach(word=>cue(add(line,'span',word,{display:'inline-block'}),start+k++*.035,.07,1,exit,true))});return wrap};
- const logo=(parent,style={})=>{const el=image('logo');el.alt='Official RIDA logo';Object.assign(el.style,{objectFit:'contain',width:'100%',height:'100%',...style});parent.append(el);return el};
+ const logo=(parent,style={})=>{const el=document.createElement('img');el.alt='Official RIDA logo';Object.assign(el.style,{objectFit:'contain',width:'100%',height:'100%',background:'transparent',...style});parent.append(el);getRidaBrand().then(b=>{el.src=i>=20?b.reverse:b.transparent}).catch(()=>{el.src=media.logo});return el};
  const svg=(parent,view)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox',view);Object.assign(e.style,{width:'100%',height:'100%',display:'block'});parent.append(e);return e};
  const shape=(parent,tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.append(e);return e};
  if(i===16){
@@ -350,23 +376,25 @@ function batchFourLayout(i){
   const groups=positions.map(([x,y],j)=>{const gr=shape(g,'g',{opacity:0});shape(gr,'circle',{cx:x,cy:y,r:26,fill:'#eadce7',stroke:'#946c91'});const t=shape(gr,'text',{x,y:y+6,'text-anchor':'middle','font-size':21,fill:'#70436e'});t.textContent=symbols[j];const l=shape(gr,'text',{x,y:y+37,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'#49334a'});l.textContent=labels[j];return gr});
   cue(system,.40,.08);updates.push(p=>{groups.forEach((gr,j)=>{const q=ease01((p-.46-j*.067)/.09);gr.setAttribute('opacity',q);lines[j].setAttribute('stroke-dashoffset',1-q)})});
  }else if(i>=20){
-  wash.style.display='none';o.style.background='#311b3c';
-  const gold='#ffd47e',purple='#70436e';
+  wash.style.display='none';
+  const blue='var(--rida-blue,#1755a5)',white='#fff';
+  o.style.background=blue;
+  // Sample the actual logo's saturated blue pixels and use that exact brand colour.
+  applyRidaBrand(o);
   const sec=Math.max(.1,end(i)-scenes[i].start);
   // Short, impact-led entries, independent of scene duration. Every pose is seekable.
   const punch=(el,at,dir=0,exit=null,seconds=.28)=>{updates.push(p=>{const q=clamp01((p-at)/(seconds/sec)),z=q-1,e=1+2.7*z*z*z+1.7*z*z,out=exit===null?0:ease01((p-exit)/(.22/sec));el.style.opacity=String(Math.min(1,q*10)*(1-out));el.style.transform='translate('+((1-e)*dir*120)+'%, '+((1-e)*(dir?0:90)-out*15)+'%) scale('+(1-.18*(1-e))+')'});return el};
   const text=(label,top,size,color='#fff',style={})=>motionLayer(o,{left:'6%',right:'6%',top,color,font:'900 '+size+'cqw/1.02 system-ui,sans-serif',letterSpacing:'-.045em',...style});
-  const headline=(label,top,size,at,color='#fff',exit=null)=>{const el=text(label,top,size,color);el.textContent=label;return punch(el,at,0,exit)};
-  const tile=(k,label,rect,at,dir=0)=>{const el=motionLayer(o,{...rect,overflow:'hidden',background:'#e9dbe9',border:'1px solid #ffffff55',boxShadow:'0 1.5cqw 4cqw #140b2066'});const pic=image(k);Object.assign(pic.style,{width:'100%',height:'100%',objectFit:'cover'});el.append(pic);if(label){const cap=motionLayer(el,{left:'0',right:'0',bottom:'0',padding:'2cqw',background:'linear-gradient(0deg,#2c1539f5,#2c1539ba)',color:'#fff',font:'850 4.2cqw/1.1 system-ui,sans-serif'});cap.textContent=label}punch(el,at,dir);return el};
-  const ribbon=(label,top,at,style={})=>{const el=motionLayer(o,{left:'6%',right:'6%',top,padding:'2.3cqw 3cqw',background:gold,color:'#311b3c',font:'850 4.5cqw/1.1 system-ui,sans-serif',...style});el.textContent=label;return punch(el,at,1)};
-  const accent=motionLayer(o,{left:'0',top:'0',height:'1.2%',background:gold});updates.push(p=>{accent.style.width=(100*ease01(p))+'%'});
+  const headline=(label,top,size,at,color='#fff',exit=null)=>{const el=text(label,top,size,color===blue?blue:color,color===blue?{background:white,width:'fit-content',maxWidth:'88%',right:'auto',padding:'0.7cqw 2cqw',boxSizing:'border-box'}:{});el.textContent=label;return punch(el,at,0,exit)};
+  const tile=(k,label,rect,at,dir=0)=>{const el=motionLayer(o,{...rect,overflow:'hidden',background:'#eaf3ff',border:'1px solid #ffffff55',boxShadow:'0 1.5cqw 4cqw #092b5966'});const pic=image(k);Object.assign(pic.style,{width:'100%',height:'100%',objectFit:'cover'});el.append(pic);if(label){const cap=motionLayer(el,{left:'0',right:'0',bottom:'0',padding:'2cqw',background:'linear-gradient(0deg,var(--rida-blue),#174a88cc)',color:'#fff',font:'850 4.2cqw/1.1 system-ui,sans-serif'});cap.textContent=label}punch(el,at,dir);return el};
+  const ribbon=(label,top,at,style={})=>{const el=motionLayer(o,{left:'6%',right:'6%',top,padding:'2.3cqw 3cqw',background:white,color:blue,font:'850 4.5cqw/1.1 system-ui,sans-serif',...style});el.textContent=label;return punch(el,at,1)};
   if(i===20){
    headline('THIS IS WHERE','10%',8,.005,'#fff',.19);
-   headline('RIDA','20%',24,.045,gold,.19);
+   headline('RIDA','20%',24,.045,blue,.19);
    headline('COMES IN.','38%',10,.085,'#fff',.19);
-   const opener=motionLayer(o,{left:'6%',right:'6%',top:'55%',height:'16%',background:'#fff',padding:'3cqw'});logo(opener);punch(opener,.115,1,.19);
+   const opener=motionLayer(o,{left:'6%',right:'6%',top:'55%',height:'16%',background:'transparent',padding:'3cqw'});logo(opener);punch(opener,.115,1,.19);
    headline('INTERIOR DESIGN','7%',8,.20);
-   headline('ACADEMY','15%',13,.225,gold);
+   headline('ACADEMY','15%',13,.225,blue);
    tile('21A','PORT HARCOURT',{left:'6%',right:'6%',top:'28%',height:'27%'},.26,-1);
    tile('21B','GRA · LOCATION',{left:'6%',width:'43%',top:'56%',height:'23%'},.34,1);
    tile('22A','DESIGN EDUCATION',{right:'6%',width:'43%',top:'56%',height:'23%'},.41,-1);
@@ -374,20 +402,20 @@ function batchFourLayout(i){
    ribbon('PHYSICAL + ONLINE CLASSES','88%',.65,{background:'#fff',fontSize:'4.5cqw'});
   }else if(i===21){
    headline('OUR','5%',8,.01);
-   headline('PROGRAMMES','12%',11,.055,gold);
+   headline('PROGRAMMES','12%',11,.055,blue);
    tile('22A','01 / INTERIOR DESIGN FOUNDATIONS',{left:'6%',right:'6%',top:'25%',height:'22%'},.17,-1);
    tile('22B','02 / COMPUTER-AIDED DESIGN',{left:'6%',right:'6%',top:'49%',height:'22%'},.43,1);
    tile('22C','03 / PROFESSIONAL PRACTICES',{left:'6%',right:'6%',top:'73%',height:'22%'},.70,-1);
   }else if(i===22){
    headline('BUILD A CAREER.','6%',7.5,.015,'#fff',.20);
-   headline('BUILD A BUSINESS.','15%',9,.075,gold,.20);
+   headline('BUILD A BUSINESS.','15%',9,.075,blue,.20);
    const first=tile('23A','CAREER',{left:'6%',width:'43%',top:'30%',height:'34%'},.045,-1);
    const second=tile('23B','BUSINESS',{right:'6%',width:'43%',top:'30%',height:'34%'},.10,1);
    updates.push(p=>{if(p>=.20){const q=ease01((p-.20)/(.25/sec));first.style.opacity=second.style.opacity=String(1-q)}});
    headline('BUSINESS OF','5%',9,.22);
-   headline('INTERIOR DESIGN','13%',9,.25,gold);
+   headline('INTERIOR DESIGN','13%',9,.25,blue);
    const skills=['FOUNDATIONS','CAD','PROFESSIONAL PRACTICES','BUSINESS TRAINING'];
-   skills.forEach((label,j)=>{const el=motionLayer(o,{left:j%2?'51%':'6%',width:'43%',top:(24+Math.floor(j/2)*10)+'%',height:'8%',padding:'1.5cqw',display:'grid',placeItems:'center',textAlign:'center',background:j===3?gold:'#ffffff',color:'#311b3c',font:'850 3.9cqw/1.05 system-ui,sans-serif'});el.textContent=label;punch(el,.30+j*.06,j%2?1:-1)});
+   skills.forEach((label,j)=>{const el=motionLayer(o,{left:j%2?'51%':'6%',width:'43%',top:(24+Math.floor(j/2)*10)+'%',height:'8%',padding:'1.5cqw',display:'grid',placeItems:'center',textAlign:'center',background:white,color:blue,font:'850 3.9cqw/1.05 system-ui,sans-serif'});el.textContent=label;punch(el,.30+j*.06,j%2?1:-1)});
    tile('23A','',{left:'6%',width:'43%',top:'45%',height:'19%'},.32,-1);
    tile('23B','',{right:'6%',width:'43%',top:'45%',height:'19%'},.39,1);
    tile('23C','RENEX INTERIORS',{left:'6%',right:'6%',top:'66%',height:'23%'},.72,-1);
@@ -396,16 +424,16 @@ function batchFourLayout(i){
    // Real tile geometry shrinks from full-frame images into a dense mosaic, not a scaled static grid.
    const keys=['01','02','03','04','05','06','07','08','09','11','12','13','14','15','16','17','18','19','20','21A','21B','22A','22B','22C','23A','23B','23C'];
    const wall=motionLayer(o,{inset:'0',overflow:'hidden'});
-   const cells=keys.map((k,j)=>{const el=image(k);Object.assign(el.style,{position:'absolute',objectFit:'cover',border:'1px solid #311b3c',opacity:'0'});wall.append(el);return {el,j}});
+   const cells=keys.map((k,j)=>{const el=image(k);Object.assign(el.style,{position:'absolute',objectFit:'cover',border:'1px solid var(--rida-blue)',opacity:'0'});wall.append(el);return {el,j}});
    updates.push(p=>{const m=ease01((p-.34)/.25);cells.forEach(({el,j})=>{const col=j%5,row=Math.floor(j/5),tx=col*20,ty=row*100/6,at=j<6?j*.047:.34+(j-6)*.006;const q=clamp01((p-at)/(.22/sec));const first=j<6;const x=first?((j%2)*50)*(1-m)+tx*m:tx;const y=first?(Math.floor(j/2)*100/3)*(1-m)+ty*m:ty;el.style.left=x+'%';el.style.top=y+'%';el.style.width=(first?50*(1-m)+20*m:20)+'%';el.style.height=(first?100/3*(1-m)+100/6*m:100/6)+'%';el.style.opacity=String(q);el.style.transform='scale('+(1.25-.25*q)+')'})});
-   const tint=motionLayer(o,{inset:'0',background:'linear-gradient(0deg,#25112fee,#25112f55 50%,#25112fbb)',opacity:'.72'});
+   const tint=motionLayer(o,{inset:'0',background:'linear-gradient(0deg,var(--rida-blue),#124b9277 50%,var(--rida-blue))',opacity:'.72'});
    headline('YOUR PASSION.','12%',10,.025,'#fff',.27);
-   headline('YOUR PROFESSION.','23%',9,.13,gold,.32);
-   const mark=motionLayer(o,{left:'30%',right:'30%',top:'8%',height:'13%',background:'#fff',padding:'2cqw'});logo(mark);punch(mark,.55,0);
+   headline('YOUR PROFESSION.','23%',9,.13,blue,.32);
+   const mark=motionLayer(o,{left:'30%',right:'30%',top:'8%',height:'13%',background:'transparent',padding:'2cqw'});logo(mark);punch(mark,.55,0);
    headline('RIDA 2027','25%',12,.59);
-   headline('JANUARY COHORT','35%',8,.65,gold);
+   headline('JANUARY COHORT','35%',8,.65,blue);
    headline('ADMISSIONS','48%',11,.73);
-   headline('NOW OPEN','58%',15,.78,gold);
+   headline('NOW OPEN','58%',15,.78,blue);
    ribbon('CLICK THE LINK IN OUR BIO','77%',.86,{fontSize:'5cqw'});
    ribbon('REGISTER NOW  →','86%',.90,{background:'#fff',fontSize:'6cqw'});
   }
