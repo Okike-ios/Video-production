@@ -74,9 +74,10 @@ export function createSoundDesign(audio,getScenes,getEnd,offlineContext=null){
    case 'cost':T(380,145,.16,.10,'triangle');N(.085,.05,1500,500,.008);break;
    case 'alert':T(230,180,.17,.09,'triangle');T(185,130,.18,.06,'sine',.10);break;
    case 'low':T(106,48,.34,.19);N(.21,.085,700,180,.008);break;
-   case 'stamp':T(155,55,.25,.22);T(310,120,.10,.055,'triangle');N(.11,.13,1800,400,.003);break;
-   case 'stomp':T(135,47,.30,.29);T(250,85,.12,.09,'triangle');N(.15,.16,1900,420,.003);break;
-   case 'hero':T(105,43,.62,.32);T(210,75,.32,.105,'triangle');N(.30,.17,2800,380,.005);T(440,440,.37,.042,'sine',.065);T(660,660,.42,.036,'sine',.09);break;
+   // Restrained low percussion: shallow pitch movement, soft skin/body, no bright toy-like overtones.
+   case 'stamp':T(94,79,.14,.16,'sine',0,.005);T(151,132,.075,.045,'sine',0,.003);N(.08,.075,720,365,.003,.7);break;
+   case 'stomp':T(85,65,.25,.22,'sine',0,.007);T(137,116,.11,.065,'sine',0,.004);T(57,51,.29,.055,'sine',.008,.012);N(.115,.085,660,280,.004,.72);break;
+   case 'hero':T(79,60,.40,.24,'sine',0,.008);T(126,108,.18,.075,'sine',0,.006);T(54,49,.45,.065,'sine',.01,.014);N(.19,.095,780,260,.006,.7);break;
    case 'rise':N(.52,.12,300,2400,.31);T(100,220,.46,.075,'sine',0,.28);break;
    case 'shimmer':N(.60,.16,900,3800,.25);for(let j=0;j<8;j++)T(400+j*100,320+j*95,.055,.036,'triangle',j*.055);break;
   }
