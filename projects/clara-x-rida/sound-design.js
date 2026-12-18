@@ -23,14 +23,14 @@ export function createSoundDesign(audio,getScenes,getEnd,offlineContext=null){
  [[.08,'digital',.53],[.33,'whoosh',.56],[.50,'spark',.44],[.81,'low',.56]],
  [[.06,'paper',.46],[.12,'rise',.45],[.32,'cost',.51],[.72,'low',.42]],
  [[.08,'soft',.29],[.185,'warm',.35]],
- [[.04,'type',.28],[.215,'warm',.35],[.34,'reverse',.38],[.40,'whoosh',.60],[.46,'check',.40],[.527,'check',.40],[.594,'check',.40],[.661,'check',.40],[.728,'check',.45],[.90,'rise',.49]],
- [['s:.23','stomp',.70],['s:.57','stomp',.65],['s:.81','stomp',.76],['s:1.20','hero',1],['s:2.03','reverse',.73,-.55],['s:2.30','type',.45],['s:2.60','stamp',.58],['s:4.55','snap',.68,-.4],['s:5.55','snap',.68,.4],['s:6.40','snap',.68,-.4],['s:7.1','whoosh',.53],['s:9.0','whoosh',.55]],
+ [[.18,'type',.28],[.30,'warm',.35],[.50,'reverse',.38],[.55,'whoosh',.60],[.61,'check',.40],[.668,'check',.40],[.726,'check',.40],[.784,'check',.40],[.842,'check',.45],[.92,'rise',.49]],
+ [['s:.142','stomp',.70],['s:.426','stomp',.65],['s:.692','stomp',.76],['s:.922','hero',1],['s:1.88','reverse',.73,-.55],['s:2.66','type',.45],['s:3.42','stamp',.58],['s:5.15','snap',.68,-.4],['s:5.34','snap',.68,.4],['s:6.0','snap',.68,-.4],['s:6.1','whoosh',.53],['s:6.76','whoosh',.55]],
  [[.01,'type',.43],[.055,'stamp',.55],[.17,'snap',.72,-.4],[.43,'snap',.72,.4],[.70,'snap',.72,-.4]],
  [[.015,'stomp',.57],[.045,'snap',.54,-.4],[.075,'stomp',.57],[.10,'snap',.54,.4],[.20,'reverse',.50],[.22,'stomp',.62],[.25,'stomp',.64],[.30,'check',.48],[.32,'snap',.54,-.4],[.36,'check',.48],[.39,'snap',.54,.4],[.42,'check',.48],[.48,'check',.50],[.72,'snap',.72],[.78,'hero',.77]],
  [[0,'snap',.42],[.037,'snap',.42],[.074,'snap',.42],[.111,'snap',.42],[.148,'snap',.42],[.185,'snap',.42],[.025,'stomp',.55],[.13,'stomp',.60],[.27,'shimmer',.64],[.55,'hero',.88],[.59,'stamp',.72],[.65,'warm',.55],[.73,'stomp',.76],[.78,'hero',1],[.86,'chime',.60]]
  ];
  function rebuild(){
-  const scenes=getScenes();events=cues.slice(0,21).flatMap((row,i)=>row.map(([p,kind,gain,pan=0])=>({t:scenes[i].start+(typeof p==='string'?Number(p.slice(2)):p*(getEnd(i)-scenes[i].start)),kind,gain,pan}))).sort((x,y)=>x.t-y.t);
+  const scenes=getScenes();events=cues.slice(0,21).flatMap((row,i)=>scenes[i].removed?[]:row.map(([p,kind,gain,pan=0])=>({t:scenes[i].start+(typeof p==='string'?Number(p.slice(2)):p*(getEnd(i)-scenes[i].start)),kind,gain,pan}))).sort((x,y)=>x.t-y.t);
   scheduledSignature=scenes.map(s=>s.start).join(',');next=0;
  }
  function init(){

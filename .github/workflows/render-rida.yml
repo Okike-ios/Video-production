@@ -37,5 +37,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view rida-review-mp4 >/dev/null 2>&1 || gh release create rida-review-mp4 --title "RIDA Meet Clara – Review MP4" --notes "Review export; narration correction and final audio approval pending." --prerelease
-          gh release upload rida-review-mp4 render-output/RIDA-Meet-Clara.mp4 --clobber
+          gh release view rida-review-mp4-nigerian >/dev/null 2>&1 || gh release create rida-review-mp4-nigerian --title "RIDA Meet Clara – Nigerian Narration MP4" --notes "Revision 04: Nigerian male narration, 23 scenes, two-minute target. Previous review export retained." --prerelease
+          gh release upload rida-review-mp4-nigerian render-output/RIDA-Meet-Clara.mp4 --clobber

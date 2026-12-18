@@ -1,12 +1,16 @@
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs';
+import { createReadStream, existsSync, statSync, mkdirSync, readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 const root=resolve('projects/clara-x-rida'),out=resolve('render-output');mkdirSync(out,{recursive:true});
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg','.b64':'text/plain'};
+const timeline=JSON.parse(readFileSync(resolve(root,'timeline.json'),'utf8'));
+const voiceName=decodeURIComponent(timeline.narration||'assets/audio/narration.mp3');
+const timedNarration=resolve(root,'assets/audio/render-narration.wav');
+execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',resolve(root,voiceName),'-af','atempo='+timeline.tempo+',apad,atrim=duration='+timeline.duration,'-ar','48000','-ac','2',timedNarration],{stdio:'inherit'});
+const types={'.wav':'audio/wav','.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg','.b64':'text/plain'};
 const server=createServer((req,res)=>{const u=new URL(req.url,'http://localhost');const file=resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!file.startsWith(root+sep)||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);res.end();return}res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Content-Length':statSync(file).size});createReadStream(file).pipe(res)});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser,encoder;
@@ -18,14 +22,15 @@ try{
  await page.waitForFunction(()=>!!window.ridaExport,{timeout:120000});
  await page.evaluate(()=>window.ridaExport.prepare());
  // Preflight the expanded orchestration diagram and logo before the full export.
- await page.evaluate(()=>window.ridaExport.frame(95.80));
+ const s20=timeline.scenes.find(s=>s.id===20),s21=timeline.scenes.find(s=>s.id===21);
+ await page.evaluate(t=>window.ridaExport.frame(t),s21.start-.35);
  await page.locator('#stage').screenshot({type:'jpeg',quality:95});
  console.log('Orchestration graphic preflight passed');
- await page.evaluate(()=>window.ridaExport.frame(97.95));
+ await page.evaluate(t=>window.ridaExport.frame(t),s21.start+1.35);
  await page.locator('#stage').screenshot({type:'jpeg',quality:95});
  console.log('RIDA logo preflight passed');
  const duration=await page.evaluate(()=>window.ridaExport.duration);
- const wav=await page.evaluate(()=>window.ridaExport.audio());
+ const wav=await page.evaluate(()=>window.ridaExport.audio('assets/audio/render-narration.wav'));
  const download=page.waitForEvent('download',{timeout:120000});
  await page.evaluate(url=>{const link=document.createElement('a');link.href=url;link.download='mix.wav';document.body.append(link);link.click();link.remove()},wav);
  await (await download).saveAs(resolve(out,'mix.wav'));

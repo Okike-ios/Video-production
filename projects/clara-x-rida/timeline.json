@@ -1,6 +1,9 @@
 {
-  "duration": 145.86775,
-  "status": "Provisional pause-based timing; not verified against word-level transcription.",
+  "duration": 120,
+  "narration": "assets/audio/Nig%20M.mp3",
+  "sourceDuration": 135.3143125,
+  "tempo": 1.1276192708333332,
+  "status": "Aligned to Nigerian male narration with word-level automatic transcription; scene 17 removed; 120-second pitch-preserving export.",
   "scenes": [
     {
       "id": 1,
@@ -11,140 +14,150 @@
     {
       "id": 2,
       "title": "Naturally Creative",
-      "start": 1.38,
+      "start": 1.312,
       "script": "Clara is naturally creative. She has an eye for colours, textures and beautiful spaces."
     },
     {
       "id": 3,
       "title": "Furnishing Her Apartment",
-      "start": 7.53,
+      "start": 7.29,
       "script": "One day, Clara furnishes her apartment,"
     },
     {
       "id": 4,
       "title": "The Big Reveal",
-      "start": 9.8,
+      "start": 9.542,
       "script": "shares the result on social media,"
     },
     {
       "id": 5,
       "title": "Going Viral",
-      "start": 11.5,
+      "start": 11.263,
       "script": "and it blows up!"
     },
     {
       "id": 6,
       "title": "Incoming Enquiries",
-      "start": 13.5,
+      "start": 12.877,
       "script": "Soon, people start asking, ‘Clara, can you design my home too?’"
     },
     {
       "id": 7,
       "title": "Why Not",
-      "start": 17.66,
+      "start": 16.548,
       "script": "And Clara thinks, why not? She loves creating beautiful spaces, and there’s clearly a business opportunity."
     },
     {
       "id": 8,
       "title": "A New Business",
-      "start": 24.14,
+      "start": 22.667,
       "script": "And just like that, Clara starts her interior design business."
     },
     {
       "id": 9,
       "title": "Bringing Ideas to Life",
-      "start": 28,
+      "start": 26.197,
       "script": "With her creativity and the help of AI, Clara brings her ideas to life."
     },
     {
       "id": 10,
       "title": "Impressed Clients",
-      "start": 32.77,
+      "start": 30.454,
       "script": "Her clients are impressed, and the projects start coming in."
     },
     {
       "id": 11,
       "title": "Until It Is Time to Deliver",
-      "start": 36.02,
+      "start": 33.469,
       "script": "Everything seems to be going well, until it’s time to deliver."
     },
     {
       "id": 12,
       "title": "Disappearing Profit",
-      "start": 40.23,
+      "start": 37.193,
       "script": "Clara constantly underquotes projects. Unexpected expenses eat into her profit because she doesn’t understand proper costing and BOQ preparation."
     },
     {
       "id": 13,
       "title": "Material Sourcing",
-      "start": 49.52,
+      "start": 45.299,
       "script": "She struggles to source quality materials, and sometimes, what gets delivered is nothing like what she ordered."
     },
     {
       "id": 14,
       "title": "Design Versus Reality",
-      "start": 55.9,
+      "start": 50.443,
       "script": "On site, craftsmen misinterpret her designs."
     },
     {
       "id": 15,
       "title": "Managing an Entire Project",
-      "start": 58.99,
-      "script": "Managing artisans, supervising installations and meeting deadlines become overwhelming."
+      "start": 53.972,
+      "script": "Managing artisans and meeting deadlines become overwhelming."
     },
     {
       "id": 16,
       "title": "Strained Client Relationships",
-      "start": 64.57,
+      "start": 57.094,
       "script": "These challenges begin to strain her client relationships, and in a relationship-driven industry, that affects her business."
     },
     {
       "id": 17,
-      "title": "Clients Demand More",
-      "start": 71.77,
-      "script": "Clients also begin demanding accurate 3D models and detailed walkthroughs of their spaces. AI-generated images alone are no longer enough."
+      "title": "Clients Demand More (removed)",
+      "start": 63.461,
+      "script": "",
+      "removed": true
     },
     {
       "id": 18,
       "title": "Working Harder, Earning Less",
-      "start": 80.85,
+      "start": 63.461,
       "script": "Clara is working harder, earning less and wondering what she’s doing wrong."
     },
     {
       "id": 19,
       "title": "Clara Never Lacked Creativity",
-      "start": 85.69,
+      "start": 67.541,
       "script": "But Clara never lacked creativity."
     },
     {
       "id": 20,
       "title": "Orchestrating an Entire Project",
-      "start": 87.99,
+      "start": 69.527,
       "script": "What she didn’t realize was that interior design goes beyond creating beautiful spaces. It is the art of orchestrating an entire project."
     },
     {
       "id": 21,
       "title": "RIDA: Location and Classroom",
-      "start": 96.72,
-      "script": "And this is where RIDA comes in. RIDA is an interior design academy located off Farm Road 2, Port Harcourt, Rivers State, offering both physical and online classes across different aspects of interior design."
+      "start": 77.508,
+      "script": "And this is where RIDA comes in. RIDA is an interior design academy located off Farm Road 2, Port Harcourt, offering both physical and online classes across different aspects of interior design."
     },
     {
       "id": 22,
       "title": "RIDA Programmes",
-      "start": 110.56,
+      "start": 88.292,
       "script": "Our programmes range from Interior Design Foundations and Computer-Aided Design to Professional Practices."
     },
     {
       "id": 23,
       "title": "Business of Interior Design",
-      "start": 115.59,
+      "start": 93.791,
       "script": "And for those looking to build a career or establish a successful interior design business, our comprehensive Business of Interior Design programme brings all these areas together, alongside essential business training and a guaranteed internship opportunity at Renex Interiors."
     },
     {
       "id": 24,
       "title": "Admissions Finale",
-      "start": 131.19,
+      "start": 107.59,
       "script": "Whether you’re just discovering your passion for interior design or you’re a self-taught designer like Clara, this programme is for you. RIDA 2027 — January Cohort. Admissions are now open. Click the link in our bio to register."
     }
-  ]
+  ],
+  "locationCues": {
+    "this": 0.142,
+    "is": 0.426,
+    "where": 0.692,
+    "rida": 0.922,
+    "academy": 3.423,
+    "port": 5.339,
+    "physical": 6.758
+  }
 }
